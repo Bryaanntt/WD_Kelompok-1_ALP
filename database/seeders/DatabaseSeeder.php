@@ -11,6 +11,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Master data seeders C-Metric akan didaftarkan pada tahap seeder.
+        $this->call([
+            EmissionCategorySeeder::class,
+            EmissionFactorSeeder::class,
+            RecommendationSeeder::class,
+            DemoCompanySeeder::class,
+        ]);
     }
 }
