@@ -9,11 +9,11 @@ use App\Http\Controllers\Api\RecommendationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('verify.api.key')->name('api.')->group(function (): void {
-    // Public API endpoints (hanya butuh header `api_key`)
+    // Endpoint publik API (hanya butuh header `api_key`)
     Route::post('/register', [AuthController::class, 'register'])->name('register');
     Route::post('/login', [AuthController::class, 'login'])->name('login');
 
-    // Protected API endpoints (butuh header `api_key` + `auth_key`)
+    // Endpoint terproteksi API (butuh header `api_key` + `auth_key`)
     Route::middleware('verify.auth.key')->group(function (): void {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -35,6 +35,5 @@ Route::middleware('verify.api.key')->name('api.')->group(function (): void {
 
         // 10. Rekomendasi Pengurangan Emisi
         Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations.index');
-        Route::post('/recommendations/{recommendation}/apply', [RecommendationController::class, 'apply'])->name('recommendations.apply');
     });
 });

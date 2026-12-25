@@ -6,7 +6,6 @@ use App\Enums\EnvironmentalDocument;
 use App\Models\ApiToken;
 use App\Models\Company;
 use App\Models\EmissionFactor;
-use App\Models\Recommendation;
 use App\Models\User;
 use Database\Seeders\EmissionCategorySeeder;
 use Database\Seeders\EmissionFactorSeeder;
@@ -230,27 +229,16 @@ class ApiEmissionFlowTest extends TestCase
             ->assertStatus(200)
             ->assertJsonCount(0, 'history');
 
-        // Rekomendasi mengembalikan seluruh 22 item & dapat diterapkan
+        // Rekomendasi mengembalikan seluruh 22 item & mendukung filter scope
         $this->withHeaders($companyA['headers'])
             ->getJson('/api/recommendations')
             ->assertStatus(200)
             ->assertJsonPath('counts.all', 22)
-            ->assertJsonPath('counts.planned', 0);
-
-        $recommendation = Recommendation::query()->firstOrFail();
+            ->assertJsonPath('counts.scope2', 7);
 
         $this->withHeaders($companyA['headers'])
-            ->postJson("/api/recommendations/{$recommendation->id}/apply", [
-                'status' => 'in_progress',
-                'notes' => 'Target implementasi Q3 2026',
-            ])
+            ->getJson('/api/recommendations?scope=2')
             ->assertStatus(200)
-            ->assertJsonPath('status', 'in_progress');
-
-        $this->withHeaders($companyA['headers'])
-            ->getJson('/api/recommendations?scope=planned')
-            ->assertStatus(200)
-            ->assertJsonPath('counts.planned', 1)
-            ->assertJsonCount(1, 'recommendations');
+            ->assertJsonCount(7, 'recommendations');
     }
 }

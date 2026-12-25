@@ -8,7 +8,6 @@ use App\Models\EmissionCategory;
 use App\Models\EmissionEntry;
 use App\Models\EmissionFactor;
 use App\Models\EmissionReport;
-use App\Models\Recommendation;
 use App\Models\User;
 use Database\Seeders\EmissionCategorySeeder;
 use Database\Seeders\EmissionFactorSeeder;
@@ -145,21 +144,9 @@ class WebBackendFlowTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.period_code', '2026');
 
-        $recommendation = Recommendation::query()->firstOrFail();
-        $this->post(route('recommendations.apply', $recommendation))
-            ->assertRedirect(route('recommendations.index'));
-
-        $this->put(route('targets.update'), [
-            'baseline_year' => 2026,
-            'target_year' => 2030,
-            'baseline_co2e' => 1000,
-            'target_reduction_percent' => 29,
-        ])->assertRedirect(route('recommendations.index'));
-
-        $this->assertDatabaseHas('company_targets', [
-            'target_year' => 2030,
-            'target_co2e' => 710.0000,
-        ]);
+        $this->get('/target-rekomendasi')
+            ->assertStatus(200)
+            ->assertJsonPath('data.counts.all', 22);
     }
 
     public function test_company_cannot_modify_or_delete_another_companys_emission_entry(): void

@@ -41,8 +41,6 @@ Route::middleware('auth')->group(function (): void {
     // Dasbor Emisi Karbon
     Route::get('/dasbor', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Target & Rekomendasi Pengurangan Emisi
+    // Rekomendasi Pengurangan Emisi
     Route::get('/target-rekomendasi', [RecommendationController::class, 'index'])->name('recommendations.index');
-    Route::post('/target-rekomendasi/{recommendation}/apply', [RecommendationController::class, 'apply'])->name('recommendations.apply');
-    Route::put('/target-rekomendasi/target', [RecommendationController::class, 'updateTarget'])->name('targets.update');
 });
