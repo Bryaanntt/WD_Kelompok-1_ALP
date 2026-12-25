@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 class AuthenticateApiToken
 {
     /**
-     * Authenticate requests using the `auth_key` header obtained from `POST /api/login`.
+     * Mengautentikasi request menggunakan header `auth_key` hasil dari `POST /api/login`.
      *
      * @param  Closure(Request): (Response)  $next
      */

@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureApiKeyIsValid
 {
     /**
-     * Validate the `api_key` header required on every C-Metric API request.
+     * Memvalidasi header `api_key` yang wajib dikirim pada setiap request API C-Metric.
      *
      * @param  Closure(Request): (Response)  $next
      */

@@ -2,9 +2,7 @@
 
 namespace App\Services;
 
-use App\Enums\RecommendationStatus;
 use App\Models\Company;
-use App\Models\CompanyRecommendation;
 use App\Models\EmissionReport;
 use App\Models\Recommendation;
 use Illuminate\Support\Collection;
@@ -12,11 +10,11 @@ use Illuminate\Support\Collection;
 class RecommendationEngineService
 {
     /**
-     * Return recommendations tailored to the company's latest emissions along with
-     * filter tab counters matching the C-Metric UI (`Semua`, `Scope 1`, `Scope 2`, `Scope 3`, `Masuk Rencana`).
+     * Mengembalikan daftar rekomendasi pengurangan emisi berdasarkan data emisi terbaru perusahaan
+     * beserta jumlah counter tab filter (`Semua`, `Scope 1`, `Scope 2`, `Scope 3`).
      *
      * @return array{
-     *     counts: array{all: int, scope1: int, scope2: int, scope3: int, planned: int},
+     *     counts: array{all: int, scope1: int, scope2: int, scope3: int},
      *     recommendations: array<int, array<string, mixed>>
      * }
      */
@@ -29,18 +27,13 @@ class RecommendationEngineService
             'scope1' => $allItems->where('scope', 1)->count(),
             'scope2' => $allItems->where('scope', 2)->count(),
             'scope3' => $allItems->where('scope', 3)->count(),
-            'planned' => $allItems->where('is_in_plan', true)->count(),
         ];
 
         $filtered = $allItems;
 
-        if ($filter !== null && $filter !== '' && $filter !== 'all') {
-            if (in_array($filter, ['1', '2', '3'], true)) {
-                $scopeFilter = (int) $filter;
-                $filtered = $allItems->filter(fn (array $item): bool => $item['scope'] === $scopeFilter);
-            } elseif ($filter === 'planned') {
-                $filtered = $allItems->filter(fn (array $item): bool => $item['is_in_plan'] === true);
-            }
+        if ($filter !== null && in_array($filter, ['1', '2', '3'], true)) {
+            $scopeFilter = (int) $filter;
+            $filtered = $allItems->filter(fn (array $item): bool => $item['scope'] === $scopeFilter);
         }
 
         return [
@@ -50,55 +43,6 @@ class RecommendationEngineService
                 ->values()
                 ->all(),
         ];
-    }
-
-    /**
-     * Apply or update a recommendation inside the company's reduction action plan.
-     */
-    public function applyRecommendation(
-        Company $company,
-        Recommendation $recommendation,
-        ?RecommendationStatus $status = null,
-        ?string $notes = null,
-    ): CompanyRecommendation {
-        $latestReport = $company->emissionReports()
-            ->with('entries')
-            ->orderByDesc('period_start')
-            ->orderByDesc('id')
-            ->first();
-
-        $baseEmission = 0.0;
-        if ($latestReport instanceof EmissionReport) {
-            if ($recommendation->category_id !== null) {
-                $baseEmission = (float) $latestReport->entries
-                    ->where('category_id', $recommendation->category_id)
-                    ->sum('co2e_ton');
-            }
-
-            if ($baseEmission <= 0) {
-                $baseEmission = match ($recommendation->scope->value) {
-                    1 => (float) $latestReport->scope1_total,
-                    2 => (float) $latestReport->scope2_total,
-                    3 => (float) $latestReport->scope3_total,
-                    default => 0.0,
-                };
-            }
-        }
-
-        $estimatedReduction = round($baseEmission * ((float) $recommendation->default_reduction_percent / 100), 2);
-
-        return CompanyRecommendation::updateOrCreate(
-            [
-                'company_id' => $company->id,
-                'recommendation_id' => $recommendation->id,
-            ],
-            [
-                'status' => $status ?? RecommendationStatus::InProgress,
-                'estimated_reduction_tco2e' => $estimatedReduction,
-                'notes' => $notes,
-                'applied_at' => now(),
-            ]
-        );
     }
 
     /**
@@ -122,28 +66,16 @@ class RecommendationEngineService
             3 => (float) ($latestReport?->scope3_total ?? 0),
         ];
 
-        $appliedMap = $company->companyRecommendations()
-            ->get()
-            ->keyBy('recommendation_id');
-
         return Recommendation::query()
             ->with('category')
             ->active()
             ->get()
-            ->map(function (Recommendation $recommendation) use ($categoryTotals, $scopeTotals, $appliedMap): array {
-                /** @var CompanyRecommendation|null $applied */
-                $applied = $appliedMap->get($recommendation->id);
-
+            ->map(function (Recommendation $recommendation) use ($categoryTotals, $scopeTotals): array {
                 $baseEmission = ($recommendation->category_id !== null && $categoryTotals->has($recommendation->category_id))
                     ? (float) $categoryTotals->get($recommendation->category_id)
                     : ($scopeTotals[$recommendation->scope->value] ?? 0.0);
 
-                $computedReduction = round($baseEmission * ((float) $recommendation->default_reduction_percent / 100), 2);
-                $estimatedReduction = $applied !== null && (float) $applied->estimated_reduction_tco2e > 0
-                    ? (float) $applied->estimated_reduction_tco2e
-                    : $computedReduction;
-
-                $status = $applied?->status ?? RecommendationStatus::Recommended;
+                $estimatedReduction = round($baseEmission * ((float) $recommendation->default_reduction_percent / 100), 2);
 
                 return [
                     'id' => $recommendation->id,
@@ -155,17 +87,8 @@ class RecommendationEngineService
                     'priority_label' => $recommendation->priority->label(),
                     'title' => $recommendation->title,
                     'description' => $recommendation->description,
-                    'status' => $status->value,
-                    'status_label' => $status->label(),
-                    'is_in_plan' => $applied !== null && in_array($status, [
-                        RecommendationStatus::InProgress,
-                        RecommendationStatus::InEvaluation,
-                        RecommendationStatus::Completed,
-                    ], true),
                     'estimated_reduction_tco2e' => $estimatedReduction,
                     'default_reduction_percent' => (float) $recommendation->default_reduction_percent,
-                    'notes' => $applied?->notes,
-                    'applied_at' => $applied?->applied_at?->toIso8601String(),
                 ];
             });
     }

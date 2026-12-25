@@ -13,7 +13,7 @@ use InvalidArgumentException;
 class EmissionCalculatorService
 {
     /**
-     * Calculate emission for a single entry across all 15 C-Metric categories.
+     * Menghitung emisi untuk satu baris entri dari seluruh 15 kategori C-Metric.
      *
      * @param  array<string, mixed>  $payload
      * @return array{quantity: float, unit: string, emission_factor_used: float, factor_source: string|null, co2e_ton: float}
@@ -70,7 +70,7 @@ class EmissionCalculatorService
     }
 
     /**
-     * Resolve active Scope 2 PLN electricity grid factor for a company's region.
+     * Mengambil faktor emisi Grid PLN Scope 2 yang aktif sesuai wilayah provinsi perusahaan.
      */
     public function resolveGridFactorForCompany(Company $company): ?EmissionFactor
     {
@@ -89,7 +89,7 @@ class EmissionCalculatorService
     }
 
     /**
-     * Calculate a batch of API entries without persisting them (API Spec #6 & #7).
+     * Menghitung sekumpulan entri API sekaligus tanpa menyimpannya ke database (API Spec #6 & #7).
      *
      * @param  array<int, array<string, mixed>>  $entries
      * @return array{
@@ -178,7 +178,7 @@ class EmissionCalculatorService
     }
 
     /**
-     * Recalculate and persist totals for an EmissionReport from its database entries.
+     * Menghitung ulang dan menyimpan total Scope 1, 2, 3 serta intensitas FTE pada laporan emisi.
      */
     public function recalculateReport(EmissionReport $report): EmissionReport
     {
@@ -209,7 +209,7 @@ class EmissionCalculatorService
     }
 
     /**
-     * Resolve start and end dates from a period code like `2026`, `2026-Q1`, or `2026-01`.
+     * Mengubah kode periode (`2026`, `2026-Q1`, atau `2026-01`) menjadi tanggal mulai dan selesai.
      *
      * @return array{start: CarbonImmutable, end: CarbonImmutable}
      */
@@ -263,7 +263,7 @@ class EmissionCalculatorService
     }
 
     /**
-     * Resolve the effective activity quantity based on category-specific inputs.
+     * Menentukan jumlah aktivitas efektif berdasarkan rumus khusus tiap kategori.
      *
      * @param  array<string, mixed>  $payload
      */

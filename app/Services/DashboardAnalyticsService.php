@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 class DashboardAnalyticsService
 {
     /**
-     * Build complete dashboard analytics payload for a company and optional period.
+     * Menyusun seluruh data ringkasan dan grafik dasbor untuk perusahaan pada periode tertentu.
      *
      * @return array<string, mixed>
      */
@@ -98,7 +98,7 @@ class DashboardAnalyticsService
     }
 
     /**
-     * Return chronological reporting history for a company (API Spec #9).
+     * Mengembalikan daftar riwayat laporan emisi secara kronologis (API Spec #9).
      *
      * @return array<int, array<string, mixed>>
      */
@@ -131,7 +131,7 @@ class DashboardAnalyticsService
     }
 
     /**
-     * Spread entry emissions evenly across the months covered by each entry's period.
+     * Membagi emisi setiap entri secara proporsional ke rentang bulan aktifnya (Jan-Des).
      *
      * @param  Collection<int, EmissionEntry>  $entries
      * @return array<int, array{month: int, label: string, scope1: float, scope2: float, scope3: float, total: float}>
@@ -195,7 +195,7 @@ class DashboardAnalyticsService
     }
 
     /**
-     * Rank categories by total CO2e contribution.
+     * Mengurutkan kategori sumber emisi berdasarkan kontribusi tCO2e terbesar.
      *
      * @param  Collection<int, EmissionEntry>  $entries
      * @return array<int, array{category_id: int|null, category_name: string, scope: int, co2e_ton: float, percent: float}>
