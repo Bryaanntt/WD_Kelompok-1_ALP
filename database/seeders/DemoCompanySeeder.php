@@ -5,23 +5,19 @@ namespace Database\Seeders;
 use App\Enums\DataQuality;
 use App\Enums\EmissionScope;
 use App\Enums\EnvironmentalDocument;
-use App\Enums\RecommendationStatus;
 use App\Enums\ReportStatus;
 use App\Models\Company;
-use App\Models\CompanyRecommendation;
-use App\Models\CompanyTarget;
 use App\Models\EmissionCategory;
 use App\Models\EmissionEntry;
 use App\Models\EmissionFactor;
 use App\Models\EmissionReport;
-use App\Models\Recommendation;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DemoCompanySeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Mengisi 2 akun perusahaan demo (PT. Nusantara dan PT Petrokimia Nusantara Tbk).
      */
     public function run(): void
     {
@@ -399,56 +395,6 @@ class DemoCompanySeeder extends Seeder
             'total_co2e' => $total,
             'intensity_per_fte' => round($total / $company->employee_count, 4),
         ]);
-
-        // Contoh rencana aksi aktif seperti di mockup Rekomendasi
-        $plts = Recommendation::query()
-            ->where('title', 'Pemasangan PLTS Atap untuk 30% Beban Listrik Pabrik')
-            ->first();
-
-        if ($plts !== null) {
-            CompanyRecommendation::updateOrCreate(
-                [
-                    'company_id' => $company->id,
-                    'recommendation_id' => $plts->id,
-                ],
-                [
-                    'status' => RecommendationStatus::InProgress,
-                    'estimated_reduction_tco2e' => round(123.54 * 0.25, 2),
-                    'applied_at' => now(),
-                ]
-            );
-        }
-
-        $boiler = Recommendation::query()
-            ->where('title', 'Pemeliharaan Berkala Boiler & Efisiensi Pembakaran')
-            ->first();
-
-        if ($boiler !== null) {
-            CompanyRecommendation::updateOrCreate(
-                [
-                    'company_id' => $company->id,
-                    'recommendation_id' => $boiler->id,
-                ],
-                [
-                    'status' => RecommendationStatus::InEvaluation,
-                    'estimated_reduction_tco2e' => round(13.40 * 0.15, 2),
-                    'applied_at' => now(),
-                ]
-            );
-        }
-
-        CompanyTarget::updateOrCreate(
-            [
-                'company_id' => $company->id,
-                'target_year' => 2030,
-            ],
-            [
-                'baseline_year' => 2025,
-                'baseline_co2e' => 550.0000,
-                'target_reduction_percent' => 29.00,
-                'target_co2e' => round(550 * 0.71, 4),
-            ]
-        );
     }
 
     /**

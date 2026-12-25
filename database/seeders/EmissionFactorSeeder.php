@@ -10,7 +10,7 @@ use Illuminate\Database\Seeder;
 class EmissionFactorSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Mengisi 50 faktor emisi resmi (IPCC, KLHK, KESDM/PLN, DEFRA) dalam satuan tCO2e per unit.
      */
     public function run(): void
     {

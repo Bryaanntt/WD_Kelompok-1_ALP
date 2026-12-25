@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class EmissionCategorySeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Mengisi 15 kategori resmi emisi karbon untuk Scope 1, 2, dan 3.
      */
     public function run(): void
     {

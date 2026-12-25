@@ -11,7 +11,7 @@ use Illuminate\Database\Seeder;
 class RecommendationSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Mengisi 22 rekomendasi aksi penurunan emisi yang mencakup seluruh 15 kategori Scope 1, 2, dan 3.
      */
     public function run(): void
     {
@@ -19,9 +19,7 @@ class RecommendationSeeder extends Seeder
         $categoryIds = EmissionCategory::query()->pluck('id', 'slug')->all();
 
         $recommendations = [
-            // =================================================================
-            // SCOPE 1 — EMISI LANGSUNG (5/5 Kategori Tercakup)
-            // =================================================================
+            // Scope 1: Emisi Langsung (5/5 Kategori Tercakup)
             [
                 'scope' => EmissionScope::Scope1->value,
                 'category_slug' => 'kendaraan-operasional',
@@ -79,9 +77,7 @@ class RecommendationSeeder extends Seeder
                 'default_reduction_percent' => 30.00,
             ],
 
-            // =================================================================
-            // SCOPE 2 — EMISI TIDAK LANGSUNG DARI ENERGI (5/5 Kategori Tercakup)
-            // =================================================================
+            // Scope 2: Emisi Tidak Langsung dari Energi (5/5 Kategori Tercakup)
             [
                 'scope' => EmissionScope::Scope2->value,
                 'category_slug' => 'listrik-produksi',
@@ -139,9 +135,7 @@ class RecommendationSeeder extends Seeder
                 'default_reduction_percent' => 12.00,
             ],
 
-            // =================================================================
-            // SCOPE 3 — EMISI TIDAK LANGSUNG RANTAI NILAI (5/5 Kategori Tercakup)
-            // =================================================================
+            // Scope 3: Emisi Tidak Langsung Rantai Nilai (5/5 Kategori Tercakup)
             [
                 'scope' => EmissionScope::Scope3->value,
                 'category_slug' => 'barang-jasa-dibeli',
