@@ -2,49 +2,17 @@
 
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | C-Metric Application API Key
-    |--------------------------------------------------------------------------
-    |
-    | Kunci API bersama yang dikirim melalui header `api_key` oleh aplikasi
-    | client resmi (web/mobile) untuk memvalidasi sumber request.
-    |
-    */
-
+    // Kunci API bersama yang dikirim lewat header `api_key` oleh client resmi untuk memvalidasi sumber request.
     'api_key' => env('CMETRIC_API_KEY'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Auth Token Lifetimes
-    |--------------------------------------------------------------------------
-    |
-    | Masa aktif token API default (24 jam) dan masa aktif ketika `remember_me`
-    | diaktifkan (7 hari sesuai API Specification v1.0).
-    |
-    */
-
+    // Masa aktif token API default (dalam jam) dan saat opsi "Ingat Saya" aktif (7 hari sesuai API Spec).
     'token_ttl_hours' => 24,
     'remember_token_ttl_days' => 7,
 
-    /*
-    |--------------------------------------------------------------------------
-    | Emission Factors Version
-    |--------------------------------------------------------------------------
-    */
-
+    // Versi acuan master faktor emisi yang dikirim pada respons API.
     'factors_version' => '1',
 
-    /*
-    |--------------------------------------------------------------------------
-    | Province to Electricity Grid Mapping (KESDM / PLN 2024)
-    |--------------------------------------------------------------------------
-    |
-    | Memetakan provinsi di Indonesia ke wilayah grid listrik PLN agar faktor
-    | emisi Scope 2 terpilih otomatis berdasarkan profil perusahaan.
-    |
-    */
-
+    // Pemetaan provinsi di Indonesia ke wilayah Grid PLN (KESDM / PLN 2024) untuk faktor emisi listrik Scope 2.
     'province_grid_map' => [
         'DKI Jakarta' => 'Grid Jamali',
         'Banten' => 'Grid Jamali',
@@ -82,6 +50,7 @@ return [
         'Papua Barat' => 'Grid Maluku-Papua',
     ],
 
+    // Grid bawaan jika provinsi perusahaan belum diisi atau tidak ditemukan di daftar.
     'default_grid_region' => 'Grid Jamali',
 
 ];
