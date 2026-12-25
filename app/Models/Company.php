@@ -53,18 +53,8 @@ class Company extends Model
         return $this->hasMany(EmissionEntry::class);
     }
 
-    public function companyRecommendations(): HasMany
-    {
-        return $this->hasMany(CompanyRecommendation::class);
-    }
-
-    public function targets(): HasMany
-    {
-        return $this->hasMany(CompanyTarget::class);
-    }
-
     /**
-     * Resolve the regional PLN electricity grid name from the province name.
+     * Menentukan nama wilayah Grid listrik PLN berdasarkan nama provinsi perusahaan.
      */
     public static function resolveGridRegion(?string $province): string
     {

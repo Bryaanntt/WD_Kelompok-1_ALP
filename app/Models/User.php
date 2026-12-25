@@ -16,7 +16,7 @@ class User extends Authenticatable
     use Notifiable;
 
     /**
-     * Get the attributes that should be cast.
+     * Daftar tipe casting atribut pada model User.
      *
      * @return array<string, string>
      */

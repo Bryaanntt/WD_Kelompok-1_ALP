@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'scope',
@@ -38,11 +37,6 @@ class Recommendation extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(EmissionCategory::class, 'category_id');
-    }
-
-    public function companyRecommendations(): HasMany
-    {
-        return $this->hasMany(CompanyRecommendation::class);
     }
 
     #[Scope]

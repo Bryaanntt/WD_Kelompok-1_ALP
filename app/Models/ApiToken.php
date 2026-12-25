@@ -30,7 +30,7 @@ class ApiToken extends Model
     }
 
     /**
-     * Issue a new API token for the given user and return the plaintext key.
+     * Membuat token API baru untuk user dan mengembalikan kunci teks aslinya.
      */
     public static function issueFor(User $user, bool $rememberMe = false): string
     {
@@ -50,7 +50,7 @@ class ApiToken extends Model
     }
 
     /**
-     * Find a valid (non-expired) token record from its plaintext key.
+     * Mencari data token yang masih aktif (belum kedaluwarsa) berdasarkan kunci teks aslinya.
      */
     public static function findValidToken(string $plainTextToken): ?self
     {
