@@ -20,7 +20,7 @@ class UpdateCompanyProfileRequest extends FormRequest
     {
         return [
             'company_name' => ['required', 'string', 'max:255'],
-            'industry_sector' => ['required', 'string', 'max:255'],
+            'industry_sector' => ['required', 'string', Rule::in((array) config('cmetric.industry_sectors', []))],
             'nib' => ['required', 'digits:13'],
             'environmental_doc' => ['required', Rule::enum(EnvironmentalDocument::class)],
             'province' => ['required', 'string', 'max:120'],

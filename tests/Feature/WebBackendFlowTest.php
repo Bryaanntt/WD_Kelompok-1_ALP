@@ -43,7 +43,6 @@ class WebBackendFlowTest extends TestCase
         $this->post('/daftar', [
             'company_name' => 'PT. Nusantara',
             'industry_sector' => 'Industri Manufaktur',
-            'pic_name' => 'Budi Santoso',
             'email' => 'budi@nusantara.co.id',
             'password' => 'Password123',
             'password_confirmation' => 'Password123',

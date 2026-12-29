@@ -17,11 +17,18 @@ class AuthController extends Controller
 {
     public function showRegister(): View|JsonResponse
     {
+        $data = [
+            'industry_sectors' => (array) config('cmetric.industry_sectors', []),
+        ];
+
         if (view()->exists('auth.register')) {
-            return view('auth.register');
+            return view('auth.register', $data);
         }
 
-        return response()->json(['view' => 'auth.register']);
+        return response()->json([
+            'view' => 'auth.register',
+            'data' => $data,
+        ]);
     }
 
     public function register(StoreRegisterRequest $request): RedirectResponse
@@ -30,7 +37,7 @@ class AuthController extends Controller
 
         $user = DB::transaction(function () use ($validated): User {
             $user = User::create([
-                'name' => $validated['pic_name'],
+                'name' => $validated['company_name'],
                 'email' => strtolower($validated['email']),
                 'password' => $validated['password'],
                 'agree_terms_at' => now(),

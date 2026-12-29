@@ -19,6 +19,7 @@ class CompanyProfileController extends Controller
 
         $data = [
             'company' => $company,
+            'industry_sectors' => (array) config('cmetric.industry_sectors', []),
             'provinces' => array_keys((array) config('cmetric.province_grid_map', [])),
         ];
 

@@ -12,6 +12,25 @@ return [
     // Versi data master faktor emisi di database
     'factors_version' => '1',
 
+    // Daftar pilihan sektor industri untuk dropdown registrasi dan profil perusahaan.
+    'industry_sectors' => [
+        'Industri Manufaktur',
+        'Industri Kimia',
+        'Industri Semen & Bahan Bangunan',
+        'Industri Makanan & Minuman',
+        'Industri Tekstil & Garmen',
+        'Industri Logam & Baja',
+        'Industri Kertas & Pulp',
+        'Industri Otomotif & Komponen',
+        'Industri Elektronik',
+        'Pertambangan & Energi',
+        'Konstruksi & Infrastruktur',
+        'Logistik & Transportasi',
+        'Pertanian & Perkebunan',
+        'Jasa & Perkantoran',
+        'Lainnya',
+    ],
+
     // Pemetaan provinsi di Indonesia ke wilayah Grid PLN (KESDM / PLN 2024) untuk faktor emisi listrik Scope 2.
     'province_grid_map' => [
         'DKI Jakarta' => 'Grid Jamali',
