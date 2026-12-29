@@ -134,7 +134,7 @@ class WebBackendFlowTest extends TestCase
         $this->assertEqualsWithDelta(16.095, (float) $report->scope2_total, 0.001);
         $this->assertEqualsWithDelta(7.938 + 9.18 + 87.8688, (float) $report->scope3_total, 0.001);
 
-        // 8. Finalisasi laporan & cek Dasbor + Rekomendasi + Target
+        // 8. Finalisasi laporan & cek Dasbor + Rekomendasi
         $this->post(route('calculator.reports.finalize', $report))
             ->assertRedirect(route('dashboard', ['period' => '2026']));
 

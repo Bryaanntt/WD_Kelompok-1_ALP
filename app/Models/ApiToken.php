@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
+// Model untuk tabel api_tokens (penyimpanan auth_key setelah login lewat API)
 #[Fillable(['user_id', 'token', 'remember_me', 'expires_at', 'last_used_at'])]
 #[Hidden(['token'])]
 class ApiToken extends Model
@@ -24,39 +25,36 @@ class ApiToken extends Model
         ];
     }
 
+    // Relasi ke pemilik akun di tabel users
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Membuat token API baru untuk user dan mengembalikan kunci teks aslinya.
-     */
-    public static function issueFor(User $user, bool $rememberMe = false): string
+    // Buat token acak baru, simpan versi hash ke database, lalu kembalikan token aslinya ke user
+    public static function createForUser(User $user, bool $rememberMe = false): string
     {
-        $plainTextToken = Str::random(64);
+        $plainToken = Str::random(64);
         $expiresAt = $rememberMe
             ? now()->addDays((int) config('cmetric.remember_token_ttl_days', 7))
             : now()->addHours((int) config('cmetric.token_ttl_hours', 24));
 
         self::create([
             'user_id' => $user->id,
-            'token' => hash('sha256', $plainTextToken),
+            'token' => hash('sha256', $plainToken),
             'remember_me' => $rememberMe,
             'expires_at' => $expiresAt,
         ]);
 
-        return $plainTextToken;
+        return $plainToken;
     }
 
-    /**
-     * Mencari data token yang masih aktif (belum kedaluwarsa) berdasarkan kunci teks aslinya.
-     */
-    public static function findValidToken(string $plainTextToken): ?self
+    // Cari token yang cocok di tabel api_tokens dan pastikan masa aktifnya belum habis
+    public static function findActiveToken(string $plainToken): ?self
     {
         return self::query()
             ->with('user.company')
-            ->where('token', hash('sha256', $plainTextToken))
+            ->where('token', hash('sha256', $plainToken))
             ->where('expires_at', '>', now())
             ->first();
     }

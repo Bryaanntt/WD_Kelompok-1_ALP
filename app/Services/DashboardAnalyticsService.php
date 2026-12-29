@@ -97,9 +97,8 @@ class DashboardAnalyticsService
         ];
     }
 
+    // Ambil daftar riwayat seluruh laporan periode milik perusahaan dari tabel emission_reports
     /**
-     * Mengembalikan daftar riwayat laporan emisi secara kronologis (API Spec #9).
-     *
      * @return array<int, array<string, mixed>>
      */
     public function getHistoryForCompany(Company $company): array

@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Company;
-use App\Models\User;
 use App\Services\DashboardAnalyticsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -33,17 +31,6 @@ class DashboardController extends Controller
         return response()->json([
             'view' => 'dashboard.index',
             'data' => $data,
-        ]);
-    }
-
-    private function resolveCompany(Request $request): Company
-    {
-        /** @var User $user */
-        $user = $request->user();
-
-        return $user->company ?? Company::create([
-            'user_id' => $user->id,
-            'profile_completed' => false,
         ]);
     }
 }

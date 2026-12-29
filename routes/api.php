@@ -8,32 +8,33 @@ use App\Http\Controllers\Api\EmissionFactorController;
 use App\Http\Controllers\Api\RecommendationController;
 use Illuminate\Support\Facades\Route;
 
+// Semua route API wajib membawa header api_key sebagai akses masuk aplikasi resmi
 Route::middleware('verify.api.key')->name('api.')->group(function (): void {
-    // Endpoint publik API (hanya butuh header `api_key`)
+    // Autentikasi awal (belum punya auth_key): simpan akun ke tabel users & buat token di api_tokens
     Route::post('/register', [AuthController::class, 'register'])->name('register');
     Route::post('/login', [AuthController::class, 'login'])->name('login');
 
-    // Endpoint terproteksi API (butuh header `api_key` + `auth_key`)
+    // Endpoint setelah login: wajib kirim header api_key + auth_key
     Route::middleware('verify.auth.key')->group(function (): void {
+        // Hapus token sesi dari tabel api_tokens
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-        // 3 & 4. Profil Perusahaan
+        // Baca & simpan data profil perusahaan pada tabel companies
         Route::get('/profile', [CompanyProfileController::class, 'show'])->name('profile.show');
         Route::post('/profile', [CompanyProfileController::class, 'store'])->name('profile.store');
 
-        // 5. Faktor Emisi & Master 15 Kategori
+        // Ambil daftar master faktor emisi dari tabel emission_factors
         Route::get('/factors', [EmissionFactorController::class, 'index'])->name('factors.index');
-        Route::get('/categories', [EmissionFactorController::class, 'categories'])->name('categories.index');
 
-        // 6 & 7. Perhitungan & Simpan Periode Emisi
+        // Hitung estimasi emisi & simpan laporan periode ke tabel emission_reports + emission_entries
         Route::post('/emissions/calculate', [EmissionController::class, 'calculate'])->name('emissions.calculate');
         Route::post('/emissions/save', [EmissionController::class, 'save'])->name('emissions.save');
 
-        // 8 & 9. Dasbor & Riwayat Pelaporan
+        // Ambil data ringkasan dasbor & riwayat laporan dari tabel emission_reports
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/history', [DashboardController::class, 'history'])->name('history');
 
-        // 10. Rekomendasi Pengurangan Emisi
+        // Ambil daftar rekomendasi pengurangan emisi dari tabel recommendations
         Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations.index');
     });
 });

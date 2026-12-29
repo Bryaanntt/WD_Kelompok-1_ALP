@@ -9,22 +9,18 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+// Controller API untuk membaca dan menyimpan profil perusahaan di tabel companies
 class CompanyProfileController extends Controller
 {
-    /**
-     * 3. GET /api/profile
-     * Mengambil profil perusahaan yang sedang login.
-     */
+    // GET /api/profile - ambil data profil perusahaan milik akun yang sedang login dari tabel companies
     public function show(Request $request): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
         $company = $user->company;
 
-        if ($company === null || (! $company->profile_completed && empty($company->company_name))) {
-            return response()->json([
-                'error' => 'Company profile not found.',
-            ], 404);
+        if ($company === null || ! $company->profile_completed) {
+            return response()->json(['error' => 'Company profile not found.'], 404);
         }
 
         return response()->json([
@@ -33,7 +29,6 @@ class CompanyProfileController extends Controller
             'nib' => $company->nib,
             'environmental_doc' => $company->environmental_doc?->value,
             'province' => $company->province,
-            'grid_region' => $company->grid_region,
             'industrial_area' => $company->industrial_area,
             'active_facilities' => $company->active_facilities,
             'annual_capacity_ton' => $company->annual_capacity_ton !== null ? (float) $company->annual_capacity_ton : null,
@@ -41,32 +36,22 @@ class CompanyProfileController extends Controller
         ], 200);
     }
 
-    /**
-     * 4. POST /api/profile
-     * Menyimpan atau memperbarui profil perusahaan.
-     */
+    // POST /api/profile - simpan atau update data perusahaan ke tabel companies
     public function store(Request $request): JsonResponse
     {
         $companyName = trim((string) $request->input('company_name', ''));
         if ($companyName === '') {
-            return response()->json([
-                'error' => 'Please provide company_name.',
-            ], 400);
+            return response()->json(['error' => 'Please provide company_name.'], 400);
         }
 
         $nib = trim((string) $request->input('nib', ''));
         if (preg_match('/^\d{13}$/', $nib) !== 1) {
-            return response()->json([
-                'error' => 'NIB must be 13 digits.',
-            ], 400);
+            return response()->json(['error' => 'NIB must be 13 digits.'], 400);
         }
 
-        $environmentalDocInput = trim((string) $request->input('environmental_doc', ''));
-        $environmentalDoc = EnvironmentalDocument::tryFrom($environmentalDocInput);
+        $environmentalDoc = EnvironmentalDocument::tryFrom(trim((string) $request->input('environmental_doc', '')));
         if ($environmentalDoc === null) {
-            return response()->json([
-                'error' => 'Invalid environmental_doc.',
-            ], 400);
+            return response()->json(['error' => 'Invalid environmental_doc.'], 400);
         }
 
         $province = $request->filled('province') ? trim((string) $request->input('province')) : null;
@@ -74,6 +59,7 @@ class CompanyProfileController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        // Simpan ke tabel companies dan otomatis isi grid_region dari provinsi untuk faktor listrik Scope 2
         Company::updateOrCreate(
             ['user_id' => $user->id],
             [
@@ -91,8 +77,6 @@ class CompanyProfileController extends Controller
             ]
         );
 
-        return response()->json([
-            'message' => 'Profile saved.',
-        ], 200);
+        return response()->json(['message' => 'Profile saved.'], 200);
     }
 }

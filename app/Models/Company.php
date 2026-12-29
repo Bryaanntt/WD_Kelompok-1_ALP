@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\EnvironmentalDocument;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
@@ -38,19 +37,17 @@ class Company extends Model
         ];
     }
 
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
     public function emissionReports(): HasMany
     {
         return $this->hasMany(EmissionReport::class);
     }
 
-    public function emissionEntries(): HasMany
+    /**
+     * Mengambil wilayah Grid listrik PLN yang berlaku untuk perusahaan ini.
+     */
+    public function effectiveGridRegion(): string
     {
-        return $this->hasMany(EmissionEntry::class);
+        return $this->grid_region ?: self::resolveGridRegion($this->province);
     }
 
     /**

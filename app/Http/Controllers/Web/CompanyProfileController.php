@@ -15,12 +15,7 @@ class CompanyProfileController extends Controller
 {
     public function edit(Request $request): View|JsonResponse
     {
-        /** @var User $user */
-        $user = $request->user();
-        $company = $user->company ?? Company::create([
-            'user_id' => $user->id,
-            'profile_completed' => false,
-        ]);
+        $company = $this->resolveCompany($request);
 
         $data = [
             'company' => $company,

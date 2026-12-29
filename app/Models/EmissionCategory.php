@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'scope',
@@ -28,21 +27,6 @@ class EmissionCategory extends Model
             'scope' => EmissionScope::class,
             'step_order' => 'integer',
         ];
-    }
-
-    public function factors(): HasMany
-    {
-        return $this->hasMany(EmissionFactor::class, 'category_id');
-    }
-
-    public function entries(): HasMany
-    {
-        return $this->hasMany(EmissionEntry::class, 'category_id');
-    }
-
-    public function recommendations(): HasMany
-    {
-        return $this->hasMany(Recommendation::class, 'category_id');
     }
 
     #[Scope]

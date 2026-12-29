@@ -51,11 +51,6 @@ class EmissionEntry extends Model
         return $this->belongsTo(EmissionReport::class, 'emission_report_id');
     }
 
-    public function company(): BelongsTo
-    {
-        return $this->belongsTo(Company::class);
-    }
-
     public function category(): BelongsTo
     {
         return $this->belongsTo(EmissionCategory::class, 'category_id');

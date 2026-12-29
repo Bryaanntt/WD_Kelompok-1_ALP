@@ -3,22 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Company;
-use App\Models\User;
 use App\Services\DashboardAnalyticsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+// Controller API untuk mengambil data ringkasan dasbor dan riwayat laporan dari tabel emission_reports
 class DashboardController extends Controller
 {
     public function __construct(
         private readonly DashboardAnalyticsService $analytics,
     ) {}
 
-    /**
-     * 8. GET /api/dashboard?period=2026
-     * Ringkasan total Scope 1/2/3, tren bulanan, sumber emisi terbesar, dan riwayat input.
-     */
+    // GET /api/dashboard - ambil ringkasan emisi Scope 1/2/3, tren bulanan, dan sumber terbesar
     public function index(Request $request): JsonResponse
     {
         $company = $this->resolveCompany($request);
@@ -30,10 +26,7 @@ class DashboardController extends Controller
         );
     }
 
-    /**
-     * 9. GET /api/history
-     * Daftar riwayat seluruh periode pelaporan milik perusahaan.
-     */
+    // GET /api/history - ambil daftar seluruh riwayat laporan perusahaan di tabel emission_reports
     public function history(Request $request): JsonResponse
     {
         $company = $this->resolveCompany($request);
@@ -41,16 +34,5 @@ class DashboardController extends Controller
         return response()->json([
             'history' => $this->analytics->getHistoryForCompany($company),
         ], 200);
-    }
-
-    private function resolveCompany(Request $request): Company
-    {
-        /** @var User $user */
-        $user = $request->user();
-
-        return $user->company ?? Company::create([
-            'user_id' => $user->id,
-            'profile_completed' => false,
-        ]);
     }
 }

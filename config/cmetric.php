@@ -2,14 +2,14 @@
 
 return [
 
-    // Kunci API bersama yang dikirim lewat header `api_key` oleh client resmi untuk memvalidasi sumber request.
+    // Kunci API dari file .env untuk validasi header api_key
     'api_key' => env('CMETRIC_API_KEY'),
 
-    // Masa aktif token API default (dalam jam) dan saat opsi "Ingat Saya" aktif (7 hari sesuai API Spec).
+    // Masa berlaku token auth_key di tabel api_tokens (24 jam default, 7 hari jika remember_me aktif)
     'token_ttl_hours' => 24,
     'remember_token_ttl_days' => 7,
 
-    // Versi acuan master faktor emisi yang dikirim pada respons API.
+    // Versi data master faktor emisi di database
     'factors_version' => '1',
 
     // Pemetaan provinsi di Indonesia ke wilayah Grid PLN (KESDM / PLN 2024) untuk faktor emisi listrik Scope 2.

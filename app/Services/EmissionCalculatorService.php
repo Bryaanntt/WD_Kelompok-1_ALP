@@ -74,7 +74,7 @@ class EmissionCalculatorService
      */
     public function resolveGridFactorForCompany(Company $company): ?EmissionFactor
     {
-        $gridRegion = $company->grid_region ?: Company::resolveGridRegion($company->province);
+        $gridRegion = $company->effectiveGridRegion();
 
         return EmissionFactor::query()
             ->active()
@@ -88,9 +88,8 @@ class EmissionCalculatorService
                 ->first();
     }
 
+    // Hitung sekumpulan entri untuk API dengan membaca faktor dari tabel emission_factors
     /**
-     * Menghitung sekumpulan entri API sekaligus tanpa menyimpannya ke database (API Spec #6 & #7).
-     *
      * @param  array<int, array<string, mixed>>  $entries
      * @return array{
      *     period: string,
@@ -253,7 +252,7 @@ class EmissionCalculatorService
         ];
     }
 
-    private function isElectricityCategory(string $categorySlug): bool
+    public function isElectricityCategory(string $categorySlug): bool
     {
         return in_array($categorySlug, [
             'listrik-kantor',

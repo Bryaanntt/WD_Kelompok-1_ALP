@@ -7,12 +7,10 @@ use App\Enums\EmissionScope;
 use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreEmissionEntryRequest;
-use App\Models\Company;
 use App\Models\EmissionCategory;
 use App\Models\EmissionEntry;
 use App\Models\EmissionFactor;
 use App\Models\EmissionReport;
-use App\Models\User;
 use App\Services\EmissionCalculatorService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,8 +61,8 @@ class CalculatorController extends Controller
             ->forScope($scope)
             ->get();
 
-        $gridRegion = $company->grid_region ?: Company::resolveGridRegion($company->province);
-        $isElectricity = in_array($category->slug, ['listrik-kantor', 'listrik-produksi', 'listrik-pendingin'], true);
+        $gridRegion = $company->effectiveGridRegion();
+        $isElectricity = $this->calculator->isElectricityCategory($category->slug);
 
         $factors = $isElectricity
             ? EmissionFactor::query()
@@ -273,16 +271,5 @@ class CalculatorController extends Controller
         return redirect()
             ->route('dashboard', ['period' => $report->period_code])
             ->with('status', "Laporan emisi periode {$report->period_code} berhasil difinalisasi.");
-    }
-
-    private function resolveCompany(Request $request): Company
-    {
-        /** @var User $user */
-        $user = $request->user();
-
-        return $user->company ?? Company::create([
-            'user_id' => $user->id,
-            'profile_completed' => false,
-        ]);
     }
 }

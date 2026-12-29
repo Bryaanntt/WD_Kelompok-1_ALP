@@ -12,6 +12,7 @@ use App\Models\EmissionEntry;
 use App\Models\EmissionFactor;
 use App\Models\EmissionReport;
 use App\Models\User;
+use App\Services\EmissionCalculatorService;
 use Illuminate\Database\Seeder;
 
 class DemoCompanySeeder extends Seeder
@@ -383,18 +384,7 @@ class DemoCompanySeeder extends Seeder
             );
         }
 
-        $scope1 = (float) $report2026->entries()->where('scope', 1)->sum('co2e_ton');
-        $scope2 = (float) $report2026->entries()->where('scope', 2)->sum('co2e_ton');
-        $scope3 = (float) $report2026->entries()->where('scope', 3)->sum('co2e_ton');
-        $total = $scope1 + $scope2 + $scope3;
-
-        $report2026->update([
-            'scope1_total' => $scope1,
-            'scope2_total' => $scope2,
-            'scope3_total' => $scope3,
-            'total_co2e' => $total,
-            'intensity_per_fte' => round($total / $company->employee_count, 4),
-        ]);
+        app(EmissionCalculatorService::class)->recalculateReport($report2026);
     }
 
     /**
