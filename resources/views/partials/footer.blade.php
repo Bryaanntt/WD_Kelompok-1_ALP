@@ -2,15 +2,13 @@
     <div class="max-w-7xl mx-auto px-6 lg:px-12 py-10">
         <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div class="max-w-md space-y-3">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-full bg-inverse-surface text-white inline-flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12.8 19.6A2 2 0 1 0 14 16H2"></path>
-                            <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"></path>
-                            <path d="M9.8 4.4A2 2 0 1 1 11 8H2"></path>
-                        </svg>
-                    </span>
-                    <span class="font-bold text-base tracking-tight text-white">C-Metric</span>
+                <div class="inline-flex items-center gap-2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" class="shrink-0" aria-hidden="true">
+                        <path d="M18.36 5.64A9 9 0 1 0 18.36 18.36" stroke="#D6E3FF" stroke-width="2.2" stroke-linecap="round" />
+                        <path d="M15.85 7.73A5.75 5.75 0 1 0 15.85 16.27" stroke="#BDEBEC" stroke-width="2.2" stroke-linecap="round" />
+                        <path d="M13.54 10.03A2.5 2.5 0 1 0 13.54 13.97" stroke="#C4F1CC" stroke-width="2.2" stroke-linecap="round" />
+                    </svg>
+                    <span class="font-bold text-lg tracking-[-0.015em] text-white">C-Metric</span>
                 </div>
                 <p class="text-xs leading-5 text-white/85">
                     C-Metric membantu perusahaan industri menghitung jejak karbon operasionalnya dalam setiap periode. Hasil perhitungan ini dapat digunakan sebagai dasar untuk menyiapkan data pelaporan emisi.
