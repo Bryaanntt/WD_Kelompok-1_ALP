@@ -66,8 +66,23 @@
     }
 }
 
+/* Reusable UI Classes */
+@layer components {
+    .cm-select {
+        @apply appearance-none rounded-lg border border-outline-variant bg-surface-container-lowest pl-3.5 pr-9 text-sm text-on-surface leading-none focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cursor-pointer cm-transition-state;
+    }
+
+    .cm-select-field {
+        @apply w-full h-11;
+    }
+
+    .cm-select-compact {
+        @apply h-10 font-medium;
+    }
+}
+
 /* Motion & Micro-interaction */
-.cm-transition-state {
+@utility cm-transition-state {
     transition-property: color, background-color, border-color, opacity, box-shadow;
     transition-duration: 100ms;
     transition-timing-function: ease-out;
