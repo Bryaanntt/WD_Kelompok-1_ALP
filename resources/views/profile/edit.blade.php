@@ -1,6 +1,6 @@
 <x-layouts.app title="Profil Perusahaan — C-Metric">
     @php
-        $selectClass = 'mt-1.5 w-full h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 text-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cm-transition-state';
+        $selectClass = 'cm-select cm-select-field';
     @endphp
 
     <section class="max-w-3xl mx-auto px-6 py-10">
@@ -23,12 +23,15 @@
                     <x-input name="company_name" label="Nama Perusahaan" required :value="$company->company_name" />
                     <div>
                         <label for="industry_sector" class="block text-xs font-semibold uppercase tracking-[0.05em] text-on-surface-variant">Sektor Industri</label>
-                        <select id="industry_sector" name="industry_sector" required class="{{ $selectClass }}">
-                            <option value="">-- Pilih Sektor Industri --</option>
-                            @foreach ($industry_sectors as $sector)
-                                <option value="{{ $sector }}" @selected(old('industry_sector', $company->industry_sector) === $sector)>{{ $sector }}</option>
-                            @endforeach
-                        </select>
+                        <div class="relative mt-1.5 flex items-center">
+                            <select id="industry_sector" name="industry_sector" required class="{{ $selectClass }}">
+                                <option value="">-- Pilih Sektor Industri --</option>
+                                @foreach ($industry_sectors as $sector)
+                                    <option value="{{ $sector }}" @selected(old('industry_sector', $company->industry_sector) === $sector)>{{ $sector }}</option>
+                                @endforeach
+                            </select>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
                         @error('industry_sector') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -37,12 +40,15 @@
                     <x-input name="nib" label="NIB (13 Digit Angka)" maxlength="13" required :value="$company->nib" placeholder="1234567890123" class="tabular-nums" />
                     <div>
                         <label for="environmental_doc" class="block text-xs font-semibold uppercase tracking-[0.05em] text-on-surface-variant">Dokumen Lingkungan</label>
-                        <select id="environmental_doc" name="environmental_doc" required class="{{ $selectClass }}">
-                            <option value="">-- Pilih Dokumen --</option>
-                            @foreach (['AMDAL', 'UKL-UPL'] as $doc)
-                                <option value="{{ $doc }}" @selected(old('environmental_doc', $company->environmental_doc?->value) === $doc)>{{ $doc }}</option>
-                            @endforeach
-                        </select>
+                        <div class="relative mt-1.5 flex items-center">
+                            <select id="environmental_doc" name="environmental_doc" required class="{{ $selectClass }}">
+                                <option value="">-- Pilih Dokumen --</option>
+                                @foreach (['AMDAL', 'UKL-UPL'] as $doc)
+                                    <option value="{{ $doc }}" @selected(old('environmental_doc', $company->environmental_doc?->value) === $doc)>{{ $doc }}</option>
+                                @endforeach
+                            </select>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
                         @error('environmental_doc') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -50,12 +56,15 @@
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
                         <label for="province" class="block text-xs font-semibold uppercase tracking-[0.05em] text-on-surface-variant">Provinsi (Penentu Grid PLN)</label>
-                        <select id="province" name="province" required class="{{ $selectClass }}">
-                            <option value="">-- Pilih Provinsi --</option>
-                            @foreach ($provinces as $prov)
-                                <option value="{{ $prov }}" @selected(old('province', $company->province) === $prov)>{{ $prov }}</option>
-                            @endforeach
-                        </select>
+                        <div class="relative mt-1.5 flex items-center">
+                            <select id="province" name="province" required class="{{ $selectClass }}">
+                                <option value="">-- Pilih Provinsi --</option>
+                                @foreach ($provinces as $prov)
+                                    <option value="{{ $prov }}" @selected(old('province', $company->province) === $prov)>{{ $prov }}</option>
+                                @endforeach
+                            </select>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
                         @error('province') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
                     </div>
                     <x-input name="industrial_area" label="Kawasan Industri" :value="$company->industrial_area" placeholder="Contoh: Kawasan Industri Makassar" />

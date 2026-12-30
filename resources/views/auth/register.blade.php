@@ -50,12 +50,15 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="industry_sector" class="block text-xs font-semibold text-on-surface">Sektor industri</label>
-                            <select id="industry_sector" name="industry_sector" required class="{{ $inputClass }}">
-                                <option value="">Pilih sektor industri</option>
-                                @foreach ($industry_sectors as $sector)
-                                    <option value="{{ $sector }}" @selected(old('industry_sector') === $sector)>{{ $sector }}</option>
-                                @endforeach
-                            </select>
+                            <div class="relative mt-1.5 flex items-center">
+                                <select id="industry_sector" name="industry_sector" required class="cm-select cm-select-field">
+                                    <option value="">Pilih sektor industri</option>
+                                    @foreach ($industry_sectors as $sector)
+                                        <option value="{{ $sector }}" @selected(old('industry_sector') === $sector)>{{ $sector }}</option>
+                                    @endforeach
+                                </select>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
                             @error('industry_sector')
                                 <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
                             @enderror
