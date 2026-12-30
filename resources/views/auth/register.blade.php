@@ -66,8 +66,9 @@
 
                         <div>
                             <label for="nib" class="block text-xs font-semibold text-on-surface">NIB</label>
-                            <input id="nib" name="nib" type="text" maxlength="13" value="{{ old('nib') }}"
+                            <input id="nib" name="nib" type="text" inputmode="numeric" maxlength="13" value="{{ old('nib') }}"
                                    placeholder="13 digit Nomor Induk Berusaha" class="{{ $inputClass }} tabular-nums">
+                            <p id="nib-client-error" class="hidden mt-1 text-xs font-medium text-error"></p>
                         </div>
                     </div>
 
@@ -97,8 +98,16 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="password" class="block text-xs font-semibold text-on-surface">Kata sandi</label>
-                            <input id="password" name="password" type="password" autocomplete="new-password" required
-                                   placeholder="Minimal 8 karakter" class="{{ $inputClass }}">
+                            <div class="relative mt-1.5 flex items-center">
+                                <input id="password" name="password" type="password" autocomplete="new-password" required
+                                       placeholder="Minimal 8 karakter"
+                                       class="w-full h-11 rounded-lg border border-outline-variant bg-surface-container-lowest pl-3.5 pr-11 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cm-transition-state">
+                                <button type="button" data-toggle-password="password" aria-pressed="false" aria-label="Lihat kata sandi"
+                                        class="absolute right-3 inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer cm-transition-state">
+                                    <svg data-eye-open xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg data-eye-closed xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+                                </button>
+                            </div>
                             @error('password')
                                 <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
                             @enderror
@@ -106,8 +115,17 @@
 
                         <div>
                             <label for="password_confirmation" class="block text-xs font-semibold text-on-surface">Konfirmasi sandi</label>
-                            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
-                                   placeholder="Ulangi kata sandi" class="{{ $inputClass }}">
+                            <div class="relative mt-1.5 flex items-center">
+                                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
+                                       placeholder="Ulangi kata sandi"
+                                       class="w-full h-11 rounded-lg border border-outline-variant bg-surface-container-lowest pl-3.5 pr-11 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cm-transition-state">
+                                <button type="button" data-toggle-password="password_confirmation" aria-pressed="false" aria-label="Lihat konfirmasi sandi"
+                                        class="absolute right-3 inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer cm-transition-state">
+                                    <svg data-eye-open xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg data-eye-closed xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+                                </button>
+                            </div>
+                            <p id="password-match-error" class="hidden mt-1 text-xs font-medium text-error"></p>
                         </div>
                     </div>
 

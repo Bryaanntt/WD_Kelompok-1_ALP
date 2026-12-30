@@ -23,10 +23,10 @@
                     @endif
                 </p>
             </div>
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-3 shrink-0 cm-no-print">
                 <form method="GET" action="{{ route('dashboard') }}">
                     <div class="relative inline-flex items-center">
-                        <select name="period" aria-label="Pilih tahun" onchange="this.form.submit()"
+                        <select id="dashboard-period-select" name="period" aria-label="Pilih tahun"
                                 class="cm-select cm-select-compact pl-4 hover:bg-surface-container-low font-semibold tabular-nums">
                             @foreach ($available_periods as $p)
                                 <option value="{{ $p }}" @selected($p == $period_code)>Tahun: {{ $p }}</option>
@@ -43,7 +43,7 @@
 
         {{-- Preview Info Banner (Sebelum Masuk) --}}
         @if ($isGuest)
-            <div class="bg-primary-container border border-outline-variant rounded-xl px-5 py-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="bg-primary-container border border-outline-variant rounded-xl px-5 py-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 cm-no-print">
                 <div class="flex items-center gap-3">
                     <span class="w-5 h-5 rounded-full border border-on-primary-container/60 text-on-primary-container inline-flex items-center justify-center text-xs font-semibold shrink-0">i</span>
                     <p class="text-sm text-on-primary-container">
@@ -84,7 +84,15 @@
                     @endforeach
                 </div>
             @else
-                <p class="text-sm text-on-surface-variant">Belum ada data emisi pada periode ini.</p>
+                <div class="rounded-xl border border-dashed border-outline-variant bg-surface-container-low/50 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-semibold text-on-surface">Belum ada data emisi pada periode ini.</p>
+                        <p class="mt-0.5 text-xs text-on-surface-variant">Mulai catat konsumsi listrik, bahan bakar, transportasi, atau limbah perusahaan Anda di Kalkulator Emisi.</p>
+                    </div>
+                    <a href="{{ route('calculator.index') }}" class="cm-no-print inline-flex items-center justify-center h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold shrink-0 cm-transition-state">
+                        Mulai Hitung Emisi &rarr;
+                    </a>
+                </div>
             @endif
         </section>
 
@@ -130,13 +138,38 @@
                     @endforeach
                 </div>
 
-                <p class="text-xs text-on-surface-variant">
-                    Klik salah satu bulan pada grafik untuk melihat rincian angka bulan tersebut di panel samping.
-                </p>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-xs text-on-surface-variant">
+                        Klik salah satu bulan pada grafik untuk melihat rincian angka bulan tersebut di panel samping.
+                    </p>
+                    @if (! $isGuest)
+                        <button type="button"
+                                id="kpi-reset-yearly-btn"
+                                class="hidden cm-no-print text-xs font-semibold text-primary hover:text-primary-hover underline cursor-pointer">
+                            Lihat Total Tahun {{ $period_code }}
+                        </button>
+                    @endif
+                </div>
             </section>
 
             {{-- Right: Quiet 2x2 KPI Grid --}}
-            <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+            <div id="kpi-summary-panel"
+                 data-yearly-summary='@json([
+                     "total_label" => $isGuest ? "Total bulan Desember" : "Total Tahun " . $period_code,
+                     "total_value" => number_format($summary["total_co2e"], 2, ",", ".") . " tCO2e",
+                     "total_sub" => $changeSubtitle,
+                     "s1_label" => "Scope 1 · " . ($isGuest ? "Bulan Desember" : "Langsung"),
+                     "s1_value" => number_format($summary["scope1"]["total"], 2, ",", ".") . " tCO2e",
+                     "s1_sub" => $summary["scope1"]["percent"] . "% dari total " . ($isGuest ? "Desember" : "emisi"),
+                     "s2_label" => "Scope 2 · " . ($isGuest ? "Bulan Desember" : "Energi"),
+                     "s2_value" => number_format($summary["scope2"]["total"], 2, ",", ".") . " tCO2e",
+                     "s2_sub" => $summary["scope2"]["percent"] . "% dari total " . ($isGuest ? "Desember" : "emisi"),
+                     "s3_label" => "Scope 3 · " . ($isGuest ? "Bulan Desember" : "Rantai Nilai"),
+                     "s3_total" => (float) $summary["scope3"]["total"],
+                     "s3_value" => $summary["scope3"]["total"] > 0 ? number_format($summary["scope3"]["total"], 2, ",", ".") . " tCO2e" : "Belum dikirim",
+                     "s3_sub" => $summary["scope3"]["total"] > 0 ? $summary["scope3"]["percent"] . "% dari total " . ($isGuest ? "Desember" : "emisi") : "Menunggu data " . ($isGuest ? "Desember " : "") . $period_code,
+                 ])'
+                 class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                 <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-2">
                         <span id="kpi-total-label" class="text-sm text-on-surface-variant">{{ $isGuest ? 'Total bulan Desember' : 'Total Tahun ' . $period_code }}</span>
@@ -198,12 +231,12 @@
                 </div>
 
                 @if ($isGuest)
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-sm font-semibold shrink-0 cm-transition-state">
+                    <a href="{{ route('login') }}" class="cm-no-print inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-sm font-semibold shrink-0 cm-transition-state">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-on-surface-variant" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                         <span>Unduh Ringkasan</span>
                     </a>
                 @else
-                    <button type="button" onclick="window.print()" class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-sm font-semibold shrink-0 cursor-pointer cm-transition-state">
+                    <button type="button" id="dashboard-print-btn" class="cm-no-print inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-sm font-semibold shrink-0 cursor-pointer cm-transition-state">
                         <span>Unduh Ringkasan</span>
                     </button>
                 @endif

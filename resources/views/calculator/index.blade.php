@@ -29,6 +29,11 @@
         $periodMonthStart = \Carbon\CarbonImmutable::create($selectedYear, (int) $selectedMonth, 1);
         $defaultPeriodStart = $periodMonthStart->toDateString();
         $defaultPeriodEnd = $periodMonthStart->endOfMonth()->toDateString();
+        $orderedCategories = $scope_categories->values();
+        $currentCatIndex = $orderedCategories->search(fn ($cat) => $cat->id === $active_category->id);
+        $prevCategory = $currentCatIndex !== false && $currentCatIndex > 0 ? $orderedCategories[$currentCatIndex - 1] : null;
+        $nextCategory = $currentCatIndex !== false && $currentCatIndex < ($orderedCategories->count() - 1) ? $orderedCategories[$currentCatIndex + 1] : null;
+        $isReportFinal = $report && $report->isFinal();
     @endphp
 
     {{-- Page Title Banner --}}
@@ -194,9 +199,15 @@
                 </div>
 
                 @auth
-                    <button type="button" onclick="document.getElementById('add-entry-modal').showModal()" class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold cursor-pointer cm-transition-state">
-                        <span>+ Tambah Data</span>
-                    </button>
+                    @if ($isReportFinal)
+                        <span class="inline-flex items-center h-10 px-4 rounded-lg bg-tertiary-container text-on-tertiary-container text-sm font-semibold">
+                            Periode Final (Terkunci)
+                        </span>
+                    @else
+                        <button type="button" id="open-add-entry-btn" class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold cursor-pointer cm-transition-state">
+                            <span>+ Tambah Data</span>
+                        </button>
+                    @endif
                 @else
                     <a href="{{ route('login') }}" class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold cm-transition-state">
                         <span>+ Tambah Data (Perlu Masuk)</span>
@@ -226,13 +237,41 @@
                                     {{ $item->period_start ? \Illuminate\Support\Carbon::parse($item->period_start)->format('d M Y') : $period_code }}
                                 </td>
                                 <td class="py-3.5 px-3 text-right font-bold text-on-surface tabular-nums">{{ number_format((float) $item->co2e_ton, 2, ',', '.') }}</td>
-                                <td class="py-3.5 px-3 text-right">
+                                <td class="py-3.5 px-3 text-right whitespace-nowrap">
                                     @auth
-                                        <form method="POST" action="{{ route('calculator.entries.destroy', $item) }}" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-xs font-semibold text-error hover:underline cursor-pointer">Hapus</button>
-                                        </form>
+                                        @if ($isReportFinal)
+                                            <span class="text-xs text-on-surface-variant">Terkunci</span>
+                                        @else
+                                            @php
+                                                $editPayload = [
+                                                    'url' => route('calculator.entries.update', $item),
+                                                    'title' => $item->title,
+                                                    'factor_id' => $item->factor_id,
+                                                    'quantity' => (float) $item->quantity,
+                                                    'period_start' => $item->period_start ? \Illuminate\Support\Carbon::parse($item->period_start)->toDateString() : $defaultPeriodStart,
+                                                    'period_end' => $item->period_end ? \Illuminate\Support\Carbon::parse($item->period_end)->toDateString() : $defaultPeriodEnd,
+                                                    'metadata' => $item->metadata ?? [],
+                                                ];
+                                            @endphp
+                                            <div class="inline-flex items-center gap-3">
+                                                <button type="button"
+                                                        data-edit-entry='@json($editPayload)'
+                                                        class="text-xs font-semibold text-primary hover:underline cursor-pointer">
+                                                    Ubah
+                                                </button>
+                                                <form method="POST"
+                                                      action="{{ route('calculator.entries.destroy', $item) }}"
+                                                      class="inline"
+                                                      data-confirm-title="Hapus Data Emisi?"
+                                                      data-confirm-message="Data '{{ $item->title }}' ({{ number_format((float) $item->co2e_ton, 2, ',', '.') }} tCO2e) akan dihapus permanen dari periode ini."
+                                                      data-confirm-button="Ya, Hapus"
+                                                      data-confirm-variant="danger">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="text-xs font-semibold text-error hover:underline cursor-pointer">Hapus</button>
+                                                </form>
+                                            </div>
+                                        @endif
                                     @else
                                         <a href="{{ route('login') }}" class="text-xs font-semibold text-primary hover:underline">Masuk</a>
                                     @endauth
@@ -254,10 +293,30 @@
                     Total {{ $active_category->name }}: <span class="text-primary">{{ number_format($category_total_co2e, 2, ',', '.') }} tCO2e</span>
                 </div>
 
-                @auth
-                    <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    @if ($prevCategory)
+                        <a href="{{ route('calculator.category', ['scope' => $active_scope, 'category' => $prevCategory->slug, 'period' => $period_code]) }}"
+                           class="h-10 inline-flex items-center px-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface text-sm font-semibold cm-transition-state">
+                            &larr; Sebelumnya
+                        </a>
+                    @endif
+
+                    @if ($nextCategory)
+                        <a href="{{ route('calculator.category', ['scope' => $active_scope, 'category' => $nextCategory->slug, 'period' => $period_code]) }}"
+                           class="h-10 inline-flex items-center px-3.5 rounded-lg border border-primary/30 bg-primary-container/50 hover:bg-primary-container text-on-primary-container text-sm font-semibold cm-transition-state">
+                            Lanjut: {{ $nextCategory->name }} &rarr;
+                        </a>
+                    @endif
+
+                    @auth
                         @if ($report && ! $report->isFinal())
-                            <form id="finalize-report-form" method="POST" action="{{ route('calculator.reports.finalize', $report) }}">
+                            <form id="finalize-report-form"
+                                  method="POST"
+                                  action="{{ route('calculator.reports.finalize', $report) }}"
+                                  data-confirm-title="Finalisasi Periode {{ $selectedMonthLabel }} {{ $selectedYear }}?"
+                                  data-confirm-message="Setelah difinalisasi, seluruh data Scope 1–3 pada periode ini akan dikunci dan tidak dapat diubah atau dihapus lagi."
+                                  data-confirm-button="Ya, Finalisasi"
+                                  data-confirm-variant="primary">
                                 @csrf
                                 <button type="submit" class="h-10 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-sm font-semibold cursor-pointer cm-transition-state">
                                     Selesai Scope {{ $active_scope }} &amp; Finalisasi
@@ -267,15 +326,20 @@
                         <a href="{{ route('dashboard', ['period' => $period_code]) }}" class="h-10 inline-flex items-center px-4 rounded-lg bg-tertiary hover:bg-tertiary-hover text-on-tertiary text-sm font-semibold cm-transition-state">
                             Lihat Dasbor
                         </a>
-                    </div>
-                @endauth
+                    @endauth
+                </div>
             </div>
         </x-card>
     </section>
 
-    {{-- Modal Tambah Data --}}
+    {{-- Modal Tambah / Ubah Data --}}
     @auth
         <dialog id="add-entry-modal"
+                data-store-url="{{ route('calculator.entries.store') }}"
+                data-category-slug="{{ $slug }}"
+                data-category-name="{{ $active_category->name }}"
+                data-default-start="{{ $defaultPeriodStart }}"
+                data-default-end="{{ $defaultPeriodEnd }}"
                 data-locked-prefix="{{ sprintf('%04d-%s-', $selectedYear, $selectedMonth) }}"
                 data-max-day="{{ $periodMonthStart->daysInMonth }}"
                 data-open-on-load="{{ $errors->any() ? 'true' : 'false' }}"
@@ -283,14 +347,15 @@
             <div class="p-6 space-y-5">
                 <div class="flex items-start justify-between gap-4 border-b border-outline-variant pb-4">
                     <div>
-                        <h3 class="text-lg font-bold text-on-surface">Tambah Data {{ $active_category->name }}</h3>
-                        <p class="mt-0.5 text-xs text-on-surface-variant">Scope {{ $active_scope }} &bull; Langkah {{ $active_category->step_order }} / 5 &bull; Periode {{ $period_code }}</p>
+                        <h3 id="entry-modal-title" class="text-lg font-bold text-on-surface">Tambah Data {{ $active_category->name }}</h3>
+                        <p class="mt-0.5 text-xs text-on-surface-variant">Scope {{ $active_scope }} &bull; Langkah {{ $active_category->step_order }} / 5 &bull; Periode {{ $selectedMonthLabel }} {{ $selectedYear }}</p>
                     </div>
-                    <button type="button" onclick="document.getElementById('add-entry-modal').close()" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface cursor-pointer cm-transition-state">&times;</button>
+                    <button type="button" data-close-dialog="add-entry-modal" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface cursor-pointer cm-transition-state">&times;</button>
                 </div>
 
-                <form method="POST" action="{{ route('calculator.entries.store') }}" class="space-y-4">
+                <form id="entry-modal-form" method="POST" action="{{ route('calculator.entries.store') }}" class="space-y-4">
                     @csrf
+                    <input type="hidden" id="entry-form-method" name="_method" value="POST">
                     <input type="hidden" name="period_code" value="{{ $period_code }}">
                     <input type="hidden" name="category_id" value="{{ $active_category->id }}">
 
@@ -301,7 +366,10 @@
                             <div class="relative mt-1.5 flex items-center">
                                 <select id="factor_id" name="factor_id" class="cm-select cm-select-field">
                                     @foreach ($factors as $factor)
-                                        <option value="{{ $factor->id }}" @selected(old('factor_id') == $factor->id)>
+                                        <option value="{{ $factor->id }}"
+                                                data-factor="{{ (float) $factor->factor_tco2e }}"
+                                                data-unit="{{ $factor->unit }}"
+                                                @selected(old('factor_id') == $factor->id)>
                                             {{ $factor->name }} ({{ $factor->unit }} &bull; {{ $factor->source }})
                                         </option>
                                     @endforeach
@@ -348,15 +416,41 @@
                         </p>
                     </div>
 
+                    {{-- Pratinjau Estimasi Emisi Live --}}
+                    <div id="emission-live-preview" class="rounded-lg border border-primary/20 bg-primary-container/35 px-4 py-3 flex items-center justify-between gap-3 text-sm">
+                        <span class="text-on-surface-variant font-medium">Estimasi emisi (pratinjau):</span>
+                        <strong id="emission-live-value" class="text-primary font-bold tabular-nums">0,00 tCO2e</strong>
+                    </div>
+
                     <div class="pt-4 flex justify-end gap-2.5 border-t border-outline-variant">
-                        <button type="button" onclick="document.getElementById('add-entry-modal').close()" class="h-10 px-4 rounded-lg border border-outline-variant text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low cursor-pointer cm-transition-state">
+                        <button type="button" data-close-dialog="add-entry-modal" class="h-10 px-4 rounded-lg border border-outline-variant text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low cursor-pointer cm-transition-state">
                             Batal
                         </button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold cursor-pointer cm-transition-state">
+                        <button type="submit" id="entry-modal-submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold cursor-pointer cm-transition-state">
                             Simpan Data
                         </button>
                     </div>
                 </form>
+            </div>
+        </dialog>
+
+        {{-- Dialog Konfirmasi Aksi (Hapus / Finalisasi) --}}
+        <dialog id="confirm-action-modal"
+                class="m-auto w-full max-w-md rounded-xl p-0 border border-outline-variant bg-surface-container-lowest backdrop:bg-inverse-surface/50">
+            <div class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <h3 id="confirm-modal-title" class="text-base font-bold text-on-surface">Konfirmasi Tindakan</h3>
+                    <button type="button" data-close-dialog="confirm-action-modal" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface cursor-pointer cm-transition-state">&times;</button>
+                </div>
+                <p id="confirm-modal-message" class="text-sm leading-5 text-on-surface-variant"></p>
+                <div class="pt-3 flex justify-end gap-2.5 border-t border-outline-variant">
+                    <button type="button" data-close-dialog="confirm-action-modal" class="h-10 px-4 rounded-lg border border-outline-variant text-sm font-semibold text-on-surface-variant hover:bg-surface-container-low cursor-pointer cm-transition-state">
+                        Batal
+                    </button>
+                    <button type="button" id="confirm-modal-accept" class="h-10 px-5 rounded-lg bg-error hover:opacity-90 text-on-error text-sm font-semibold cursor-pointer cm-transition-state">
+                        Ya, Lanjutkan
+                    </button>
+                </div>
             </div>
         </dialog>
     @endauth

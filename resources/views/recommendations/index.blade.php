@@ -64,12 +64,24 @@
                     </a>
                 @endforeach
                 <button type="button" id="saved-filter-btn"
+                        data-all-url="{{ route('recommendations.index') }}"
+                        data-is-filtered="{{ (string) $active_filter !== 'all' ? 'true' : 'false' }}"
                         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface tabular-nums cursor-pointer cm-transition-state">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                     <span>Tersimpan (<span id="saved-count">0</span>)</span>
                 </button>
             </div>
         </div>
+
+        {{-- Ringkasan Total Potensi Penurunan Rencana Terpilih --}}
+        @if (! $isGuest)
+            <div id="saved-summary-banner" class="hidden rounded-xl border border-tertiary/25 bg-tertiary-container/45 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <span class="text-on-tertiary-container font-medium">
+                    Total potensi penurunan dari <strong id="saved-summary-count">0</strong> rencana terpilih:
+                </span>
+                <strong id="saved-summary-total" class="text-tertiary font-bold text-base tabular-nums">-0,00 tCO2e/thn</strong>
+            </div>
+        @endif
 
         {{-- Daftar Kartu Rekomendasi --}}
         <div id="recommendations-list"
@@ -84,8 +96,9 @@
                         default => 'bg-secondary-container text-on-secondary-container',
                     };
                     $recKey = (string) ($rec['id'] ?? md5(($rec['title'] ?? '') . $idx));
+                    $recReduction = (float) ($rec['estimated_reduction_tco2e'] ?? 0);
                 @endphp
-                <article data-rec-card data-rec-id="{{ $recKey }}" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <article data-rec-card data-rec-id="{{ $recKey }}" data-rec-reduction="{{ $recReduction }}" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
                     <div class="space-y-2 max-w-2xl">
                         <div class="flex flex-wrap items-center gap-2 text-xs">
                             <span class="px-2.5 py-1 rounded-full {{ $priorityBadge }} font-semibold">

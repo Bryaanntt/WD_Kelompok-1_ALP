@@ -1,4 +1,14 @@
 export function initDashboard() {
+    const periodSelect = document.getElementById('dashboard-period-select');
+    periodSelect?.addEventListener('change', () => {
+        periodSelect.form?.submit();
+    });
+
+    const printBtn = document.getElementById('dashboard-print-btn');
+    printBtn?.addEventListener('click', () => {
+        window.print();
+    });
+
     const chart = document.getElementById('monthly-trend-chart');
     if (!chart) return;
 
@@ -13,6 +23,15 @@ export function initDashboard() {
     const buttons = chart.querySelectorAll('.month-bar-btn');
     if (!buttons.length || !trendData.length) return;
 
+    const resetBtn = document.getElementById('kpi-reset-yearly-btn');
+    const summaryPanel = document.getElementById('kpi-summary-panel');
+    let yearlySnapshot = null;
+    try {
+        yearlySnapshot = summaryPanel ? JSON.parse(summaryPanel.dataset.yearlySummary || 'null') : null;
+    } catch {
+        yearlySnapshot = null;
+    }
+
     const fullMonthNames = {
         Jan: 'Januari', Feb: 'Februari', Mar: 'Maret', Apr: 'April',
         Mei: 'Mei', Jun: 'Juni', Jul: 'Juli', Agu: 'Agustus',
@@ -21,6 +40,41 @@ export function initDashboard() {
 
     const fmt = (n) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtPct = (n) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    const setActiveBar = (activeIdx) => {
+        buttons.forEach((other, otherIdx) => {
+            const isActive = otherIdx === activeIdx;
+            other.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            other.classList.toggle('bg-tertiary-container/35', isActive);
+            other.classList.toggle('border-tertiary/40', isActive);
+            other.classList.toggle('border-b-4', isActive);
+            other.classList.toggle('border-b-tertiary', isActive);
+            other.classList.toggle('border-transparent', !isActive);
+            other.classList.toggle('hover:bg-surface-container-low/60', !isActive);
+
+            const totalSpan = other.querySelector('.month-bar-total');
+            const stackDiv = other.querySelector('.month-bar-stack');
+            const labelSpan = other.querySelector('.month-bar-label');
+            const row = trendData[otherIdx];
+
+            if (totalSpan && row) {
+                totalSpan.textContent = fmt(row.total) + (isActive ? '*' : '');
+                totalSpan.classList.toggle('font-semibold', isActive);
+                totalSpan.classList.toggle('text-tertiary', isActive);
+                totalSpan.classList.toggle('text-on-surface-variant', !isActive);
+            }
+            if (stackDiv) {
+                stackDiv.classList.toggle('ring-2', isActive);
+                stackDiv.classList.toggle('ring-tertiary', isActive);
+                stackDiv.classList.toggle('ring-offset-1', isActive);
+            }
+            if (labelSpan) {
+                labelSpan.classList.toggle('font-semibold', isActive);
+                labelSpan.classList.toggle('text-tertiary', isActive);
+                labelSpan.classList.toggle('text-on-surface-variant', !isActive);
+            }
+        });
+    };
 
     const setScopeCard = (prefix, value, total, monthName) => {
         const valEl = document.getElementById(`kpi-${prefix}-value`);
@@ -45,38 +99,8 @@ export function initDashboard() {
             const item = trendData[idx];
             if (!item) return;
 
-            buttons.forEach((other, otherIdx) => {
-                const isActive = otherIdx === idx;
-                other.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-                other.classList.toggle('bg-tertiary-container/35', isActive);
-                other.classList.toggle('border-tertiary/40', isActive);
-                other.classList.toggle('border-b-4', isActive);
-                other.classList.toggle('border-b-tertiary', isActive);
-                other.classList.toggle('border-transparent', !isActive);
-                other.classList.toggle('hover:bg-surface-container-low/60', !isActive);
-
-                const totalSpan = other.querySelector('.month-bar-total');
-                const stackDiv = other.querySelector('.month-bar-stack');
-                const labelSpan = other.querySelector('.month-bar-label');
-                const row = trendData[otherIdx];
-
-                if (totalSpan && row) {
-                    totalSpan.textContent = fmt(row.total) + (isActive ? '*' : '');
-                    totalSpan.classList.toggle('font-semibold', isActive);
-                    totalSpan.classList.toggle('text-tertiary', isActive);
-                    totalSpan.classList.toggle('text-on-surface-variant', !isActive);
-                }
-                if (stackDiv) {
-                    stackDiv.classList.toggle('ring-2', isActive);
-                    stackDiv.classList.toggle('ring-tertiary', isActive);
-                    stackDiv.classList.toggle('ring-offset-1', isActive);
-                }
-                if (labelSpan) {
-                    labelSpan.classList.toggle('font-semibold', isActive);
-                    labelSpan.classList.toggle('text-tertiary', isActive);
-                    labelSpan.classList.toggle('text-on-surface-variant', !isActive);
-                }
-            });
+            setActiveBar(idx);
+            resetBtn?.classList.remove('hidden');
 
             const monthName = fullMonthNames[item.label] || item.label;
             const total = Number(item.total || 0);
@@ -104,5 +128,33 @@ export function initDashboard() {
             setScopeCard('s2', Number(item.scope2 || 0), total, monthName);
             setScopeCard('s3', Number(item.scope3 || 0), total, monthName);
         });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+        if (!yearlySnapshot) return;
+        setActiveBar(-1);
+        resetBtn.classList.add('hidden');
+
+        document.getElementById('kpi-total-label').textContent = yearlySnapshot.total_label;
+        document.getElementById('kpi-total-value').textContent = yearlySnapshot.total_value;
+        document.getElementById('kpi-total-sub').textContent = yearlySnapshot.total_sub;
+
+        document.getElementById('kpi-s1-label').textContent = yearlySnapshot.s1_label;
+        document.getElementById('kpi-s1-value').textContent = yearlySnapshot.s1_value;
+        document.getElementById('kpi-s1-sub').textContent = yearlySnapshot.s1_sub;
+
+        document.getElementById('kpi-s2-label').textContent = yearlySnapshot.s2_label;
+        document.getElementById('kpi-s2-value').textContent = yearlySnapshot.s2_value;
+        document.getElementById('kpi-s2-sub').textContent = yearlySnapshot.s2_sub;
+
+        document.getElementById('kpi-s3-label').textContent = yearlySnapshot.s3_label;
+        const s3Val = document.getElementById('kpi-s3-value');
+        if (s3Val) {
+            s3Val.className = Number(yearlySnapshot.s3_total) > 0
+                ? 'text-[28px] leading-9 font-bold tracking-[-0.02em] text-on-surface tabular-nums'
+                : 'text-[22px] leading-7 font-semibold text-on-surface-variant';
+            s3Val.textContent = yearlySnapshot.s3_value;
+        }
+        document.getElementById('kpi-s3-sub').textContent = yearlySnapshot.s3_sub;
     });
 }

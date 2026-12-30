@@ -102,3 +102,20 @@ dialog[open] {
         transform: translateY(0) scale(1);
     }
 }
+
+/* Print Stylesheet for Dashboard Summary Export */
+@media print {
+    header,
+    footer,
+    .cm-no-print {
+        display: none !important;
+    }
+
+    body {
+        background-color: #FFFFFF !important;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+}

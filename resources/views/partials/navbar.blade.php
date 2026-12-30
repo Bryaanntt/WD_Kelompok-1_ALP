@@ -29,9 +29,12 @@
 
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
             @auth
+                @php $isProfileActive = request()->routeIs('profile.*'); @endphp
                 <a href="{{ route('profile.edit') }}"
-                   class="hidden sm:inline-flex items-center justify-center h-9 px-3.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline-variant text-sm font-semibold text-on-surface cm-transition-state">
-                    {{ auth()->user()->company?->company_name ?? auth()->user()->name }}
+                   @if ($isProfileActive) aria-current="page" @endif
+                   class="hidden sm:inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-full border text-sm font-semibold cm-transition-state {{ $isProfileActive ? 'bg-primary border-primary text-on-primary hover:bg-primary-hover' : 'bg-surface-container-low hover:bg-surface-container border-outline-variant text-on-surface' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg>
+                    <span>{{ auth()->user()->company?->company_name ?? auth()->user()->name }}</span>
                 </a>
                 <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
                     @csrf

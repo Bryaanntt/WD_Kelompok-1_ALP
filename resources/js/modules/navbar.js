@@ -6,15 +6,35 @@ export function initNavbar() {
 
     if (!toggleBtn || !menu) return;
 
-    toggleBtn.addEventListener('click', () => {
-        const isOpen = !menu.classList.contains('hidden');
-        menu.classList.toggle('hidden', isOpen);
-        toggleBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-        toggleBtn.setAttribute('aria-label', isOpen ? 'Buka menu navigasi' : 'Tutup menu navigasi');
+    const setOpen = (open) => {
+        menu.classList.toggle('hidden', !open);
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
 
         if (iconOpen && iconClose) {
-            iconOpen.classList.toggle('hidden', !isOpen);
-            iconClose.classList.toggle('hidden', isOpen);
+            iconOpen.classList.toggle('hidden', open);
+            iconClose.classList.toggle('hidden', !open);
+        }
+    };
+
+    toggleBtn.addEventListener('click', () => {
+        const isOpen = !menu.classList.contains('hidden');
+        setOpen(!isOpen);
+    });
+
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+        if (menu.classList.contains('hidden')) return;
+        if (!menu.contains(e.target) && !toggleBtn.contains(e.target)) {
+            setOpen(false);
+        }
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+            setOpen(false);
+            toggleBtn.focus();
         }
     });
 }
