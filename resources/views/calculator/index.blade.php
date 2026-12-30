@@ -233,8 +233,28 @@
                                 <td class="py-3.5 px-3 font-semibold text-on-surface">{{ $item->title }}</td>
                                 <td class="py-3.5 px-3 text-on-surface-variant">{{ $item->factor->name ?? '-' }}</td>
                                 <td class="py-3.5 px-3 text-on-surface-variant tabular-nums">{{ number_format((float) $item->quantity, 2, ',', '.') }} {{ $item->unit }}</td>
-                                <td class="py-3.5 px-3 text-on-surface-variant tabular-nums">
-                                    {{ $item->period_start ? \Illuminate\Support\Carbon::parse($item->period_start)->format('d M Y') : $period_code }}
+                                <td class="py-3.5 px-3 text-on-surface-variant tabular-nums whitespace-nowrap">
+                                    @php
+                                        $shortMonths = [
+                                            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+                                            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+                                            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+                                        ];
+                                        $pStart = $item->period_start ? \Illuminate\Support\Carbon::parse($item->period_start) : null;
+                                        $pEnd = ($item->period_end ?? null) ? \Illuminate\Support\Carbon::parse($item->period_end) : null;
+                                        $fmtShort = fn ($dt) => $dt->format('d') . ' ' . ($shortMonths[(int) $dt->format('n')] ?? $dt->format('M'));
+                                    @endphp
+                                    @if ($pStart && $pEnd && ! $pStart->isSameDay($pEnd))
+                                        @if ($pStart->year === $pEnd->year)
+                                            {{ $fmtShort($pStart) }} &ndash; {{ $fmtShort($pEnd) }} {{ $pEnd->year }}
+                                        @else
+                                            {{ $fmtShort($pStart) }} {{ $pStart->year }} &ndash; {{ $fmtShort($pEnd) }} {{ $pEnd->year }}
+                                        @endif
+                                    @elseif ($pStart)
+                                        {{ $fmtShort($pStart) }} {{ $pStart->year }}
+                                    @else
+                                        {{ $period_code }}
+                                    @endif
                                 </td>
                                 <td class="py-3.5 px-3 text-right font-bold text-on-surface tabular-nums">{{ number_format((float) $item->co2e_ton, 2, ',', '.') }}</td>
                                 <td class="py-3.5 px-3 text-right whitespace-nowrap">

@@ -56,6 +56,7 @@ class CalculatorController extends Controller
 
         if (! auth()->check()) {
             $previewDate = preg_match('/^\d{4}-\d{2}$/', $periodCode) === 1 ? $periodCode . '-01' : $periodCode . '-02-01';
+            $previewEndDate = \Carbon\CarbonImmutable::parse($previewDate)->endOfMonth()->toDateString();
             $previewEntries = $category->slug === 'kendaraan-operasional'
                 ? collect([
                     (object) [
@@ -65,6 +66,7 @@ class CalculatorController extends Controller
                         'quantity' => 1200,
                         'unit' => 'Liter',
                         'period_start' => $previewDate,
+                        'period_end' => $previewEndDate,
                         'co2e_ton' => 2.77,
                     ],
                 ])
