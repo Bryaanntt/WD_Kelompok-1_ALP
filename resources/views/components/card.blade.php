@@ -1,3 +1,3 @@
-<div>
-    <!-- Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less. - Maria Skłodowska-Curie -->
+<div {{ $attributes->merge(['class' => 'bg-white rounded-2xl border border-slate-200 p-6']) }}>
+    {{ $slot }}
 </div>
