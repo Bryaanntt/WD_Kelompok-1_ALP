@@ -4,6 +4,86 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Material 3 Semantic Colors — C-Metric Design System */
+    --color-primary: #004795;
+    --color-primary-hover: #1D5FB8;
+    --color-on-primary: #FFFFFF;
+    --color-primary-container: #D6E3FF;
+    --color-on-primary-container: #001B3E;
+
+    --color-secondary: #3A6566;
+    --color-on-secondary: #FFFFFF;
+    --color-secondary-container: #BDEBEC;
+    --color-on-secondary-container: #002021;
+
+    --color-tertiary: #00561C;
+    --color-tertiary-hover: #007127;
+    --color-on-tertiary: #FFFFFF;
+    --color-tertiary-container: #C4F1CC;
+    --color-on-tertiary-container: #002108;
+
+    --color-warning: #9A5B00;
+    --color-warning-container: #FFDEA8;
+    --color-on-warning-container: #311B00;
+
+    --color-error: #BA1A1A;
+    --color-on-error: #FFFFFF;
+    --color-error-container: #FFDAD5;
+    --color-on-error-container: #410002;
+
+    --color-background: #F8F9FF;
+    --color-surface: #F8F9FF;
+    --color-surface-container-lowest: #FFFFFF;
+    --color-surface-container-low: #EFF4FF;
+    --color-surface-container: #E6EEFF;
+    --color-surface-container-high: #DDE9FF;
+    --color-surface-variant: #DEE2F0;
+
+    --color-on-surface: #191C20;
+    --color-on-surface-variant: #44474F;
+
+    --color-outline: #727783;
+    --color-outline-variant: #C2C6D4;
+
+    --color-inverse-surface: #223145;
+    --color-inverse-primary: #ABC7FF;
+
+    /* Data Visualization */
+    --color-scope-1: #223145;
+    --color-scope-2: #004795;
+    --color-scope-3: #8EA4C8;
+    --color-gridline: #DEE2F0;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-surface);
+        color: var(--color-on-surface);
+        font-family: var(--font-sans);
+    }
+}
+
+/* Motion & Micro-interaction */
+.cm-transition-state {
+    transition-property: color, background-color, border-color, opacity, box-shadow;
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
+}
+
+dialog[open] {
+    animation: cm-surface-enter 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes cm-surface-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }

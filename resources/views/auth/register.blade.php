@@ -1,43 +1,132 @@
 <x-layouts.app title="Daftar Akun Perusahaan — C-Metric">
-    <section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 grid md:grid-cols-2 gap-8 items-center">
-        <div class="hidden md:flex h-full min-h-[420px] rounded-2xl bg-slate-200/70 border border-slate-300 items-center justify-center text-slate-500 text-sm">
-            Ilustrasi Registrasi C-Metric
-        </div>
+    @php
+        $inputClass = 'mt-1.5 w-full h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cm-transition-state';
+    @endphp
 
-        <x-card class="p-8 shadow-xs">
-            <h1 class="text-2xl font-bold text-slate-900">Daftar Akun Perusahaan</h1>
-            <p class="mt-1 text-sm text-slate-600">Mulai hitung dan pantau emisi jejak karbon Scope 1, 2, dan 3 perusahaan Anda.</p>
+    <section class="max-w-7xl mx-auto px-6 lg:px-12 py-10 lg:py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+            {{-- Left Column: Visual Illustration --}}
+            <aside class="relative rounded-2xl overflow-hidden border border-outline-variant bg-surface-container-low min-h-[360px] lg:min-h-0 flex items-center justify-center">
+                @if (file_exists(public_path('images/auth-register.jpg')))
+                    <img src="{{ asset('images/auth-register.jpg') }}" alt="Gedung industri ramah lingkungan dengan panel surya" class="w-full h-full object-cover">
+                @else
+                    <div class="p-8 text-center space-y-3 max-w-sm">
+                        <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-tertiary-container text-on-tertiary-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 21h18"></path>
+                                <path d="M5 21V7l8-4v18"></path>
+                                <path d="M19 21V11l-6-4"></path>
+                                <path d="M9 9v.01"></path>
+                                <path d="M9 12v.01"></path>
+                                <path d="M9 15v.01"></path>
+                                <path d="M9 18v.01"></path>
+                            </svg>
+                        </span>
+                        <p class="text-sm font-semibold text-on-surface">Ilustrasi Gedung Industri Hijau</p>
+                        <p class="text-xs text-on-surface-variant">Letakkan gambar di <code class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface">public/images/auth-register.jpg</code> untuk menampilkan foto mockup.</p>
+                    </div>
+                @endif
+            </aside>
 
-            <form method="POST" action="{{ route('register.store') }}" class="mt-6 space-y-4">
-                @csrf
-                <x-input name="company_name" label="Nama Perusahaan" required placeholder="Contoh: PT. Nusantara" />
-
-                <div>
-                    <label for="industry_sector" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">Sektor Industri</label>
-                    <select id="industry_sector" name="industry_sector" required class="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
-                        <option value="">-- Pilih Sektor Industri --</option>
-                        @foreach ($industry_sectors as $sector)
-                            <option value="{{ $sector }}" @selected(old('industry_sector') === $sector)>{{ $sector }}</option>
-                        @endforeach
-                    </select>
-                    @error('industry_sector')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <x-input name="email" type="email" label="Email Perusahaan" autocomplete="email" required placeholder="hse@perusahaan.co.id" />
-
-                <div class="grid sm:grid-cols-2 gap-3">
-                    <x-input name="password" type="password" label="Kata Sandi" autocomplete="new-password" required placeholder="Min. 8 karakter, huruf besar & angka" />
-                    <x-input name="password_confirmation" type="password" label="Konfirmasi Sandi" autocomplete="new-password" required />
-                </div>
-
-                <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">Daftar Akun</button>
-
-                <p class="text-center text-sm text-slate-600 pt-2">
-                    Sudah memiliki akun? <a href="{{ route('login') }}" class="font-semibold text-slate-900 underline">Masuk di sini</a>
+            {{-- Right Column: Registration Card --}}
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 sm:p-8 flex flex-col justify-center">
+                <h1 class="text-[22px] font-bold leading-7 tracking-[-0.01em] text-tertiary">Daftar Akun Perusahaan</h1>
+                <p class="mt-1.5 text-sm leading-5 text-on-surface-variant">
+                    Mulai hitung dan pantau emisi jejak karbon Scope 1, 2, dan 3 perusahaan Anda
                 </p>
-            </form>
-        </x-card>
+
+                <form method="POST" action="{{ route('register.store') }}" class="mt-6 space-y-4">
+                    @csrf
+
+                    <div>
+                        <label for="company_name" class="block text-xs font-semibold text-on-surface">Nama perusahaan</label>
+                        <input id="company_name" name="company_name" type="text" required value="{{ old('company_name') }}"
+                               placeholder="PT Nusantara Energi Lestari" class="{{ $inputClass }}">
+                        @error('company_name')
+                            <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="industry_sector" class="block text-xs font-semibold text-on-surface">Sektor industri</label>
+                            <select id="industry_sector" name="industry_sector" required class="{{ $inputClass }}">
+                                <option value="">Pilih sektor industri</option>
+                                @foreach ($industry_sectors as $sector)
+                                    <option value="{{ $sector }}" @selected(old('industry_sector') === $sector)>{{ $sector }}</option>
+                                @endforeach
+                            </select>
+                            @error('industry_sector')
+                                <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="nib" class="block text-xs font-semibold text-on-surface">NIB</label>
+                            <input id="nib" name="nib" type="text" maxlength="13" value="{{ old('nib') }}"
+                                   placeholder="13 digit Nomor Induk Berusaha" class="{{ $inputClass }} tabular-nums">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label for="company_address" class="block text-xs font-semibold text-on-surface">Alamat perusahaan</label>
+                            <input id="company_address" name="company_address" type="text" value="{{ old('company_address') }}"
+                                   placeholder="Jl. Jenderal Sudirman Kav. 52-53, Jakarta Selatan" class="{{ $inputClass }}">
+                        </div>
+
+                        <div>
+                            <label for="postal_code" class="block text-xs font-semibold text-on-surface">Kode pos</label>
+                            <input id="postal_code" name="postal_code" type="text" maxlength="10" value="{{ old('postal_code') }}"
+                                   placeholder="12190" class="{{ $inputClass }} tabular-nums">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-xs font-semibold text-on-surface">Email perusahaan</label>
+                        <input id="email" name="email" type="email" autocomplete="email" required value="{{ old('email') }}"
+                               placeholder="keberlanjutan@perusahaan.co.id" class="{{ $inputClass }}">
+                        @error('email')
+                            <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="password" class="block text-xs font-semibold text-on-surface">Kata sandi</label>
+                            <input id="password" name="password" type="password" autocomplete="new-password" required
+                                   placeholder="Minimal 8 karakter" class="{{ $inputClass }}">
+                            @error('password')
+                                <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="password_confirmation" class="block text-xs font-semibold text-on-surface">Konfirmasi sandi</label>
+                            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
+                                   placeholder="Ulangi kata sandi" class="{{ $inputClass }}">
+                        </div>
+                    </div>
+
+                    <label class="inline-flex items-center gap-2.5 text-xs text-on-surface-variant cursor-pointer pt-1">
+                        <input type="checkbox" name="agree_terms" value="1" required
+                               class="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary/30">
+                        <span>
+                            Saya menyetujui <strong class="font-semibold text-on-surface">Syarat &amp; Ketentuan</strong> serta <strong class="font-semibold text-on-surface">Kebijakan Privasi</strong> C-Metric.
+                        </span>
+                    </label>
+
+                    <button type="submit"
+                            class="w-full h-11 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold cursor-pointer cm-transition-state">
+                        Daftar Akun
+                    </button>
+
+                    <div class="w-full h-11 rounded-lg border border-outline-variant bg-surface-container-lowest flex items-center justify-center text-xs sm:text-sm text-on-surface-variant">
+                        <span>Sudah memiliki akun?&nbsp;</span>
+                        <a href="{{ route('login') }}" class="font-semibold text-primary hover:text-primary-hover hover:underline">Masuk di sini</a>
+                    </div>
+                </form>
+            </div>
+        </div>
     </section>
 </x-layouts.app>

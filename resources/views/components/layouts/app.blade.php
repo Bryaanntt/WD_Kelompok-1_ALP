@@ -9,7 +9,7 @@
     <title>{{ $title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
+<body class="min-h-screen flex flex-col bg-surface text-on-surface font-sans antialiased selection:bg-primary-container selection:text-on-primary-container">
     @include('partials.navbar')
     @include('partials.alerts')
 
