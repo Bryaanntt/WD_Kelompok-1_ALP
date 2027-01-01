@@ -25,15 +25,11 @@
             </div>
             <div class="flex items-center gap-3 shrink-0 cm-no-print">
                 <form method="GET" action="{{ route('dashboard') }}">
-                    <div class="relative inline-flex items-center">
-                        <select id="dashboard-period-select" name="period" aria-label="Pilih tahun"
-                                class="cm-select cm-select-compact pl-4 hover:bg-surface-container-low font-semibold tabular-nums">
-                            @foreach ($available_periods as $p)
-                                <option value="{{ $p }}" @selected($p == $period_code)>Tahun: {{ $p }}</option>
-                            @endforeach
-                        </select>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </div>
+                    <x-select variant="compact" id="dashboard-period-select" name="period" aria-label="Pilih tahun" class="pl-4 hover:bg-surface-container-low font-semibold tabular-nums">
+                        @foreach ($available_periods as $p)
+                            <option value="{{ $p }}" @selected($p == $period_code)>Tahun: {{ $p }}</option>
+                        @endforeach
+                    </x-select>
                 </form>
                 <a href="{{ route('calculator.index') }}" class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-primary text-on-primary hover:bg-primary-hover text-sm font-semibold cm-transition-state">
                     <span>+ Hitung Emisi Baru</span>
@@ -43,18 +39,7 @@
 
         {{-- Preview Info Banner (Sebelum Masuk) --}}
         @if ($isGuest)
-            <div class="bg-primary-container border border-outline-variant rounded-xl px-5 py-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 cm-no-print">
-                <div class="flex items-center gap-3">
-                    <span class="w-5 h-5 rounded-full border border-on-primary-container/60 text-on-primary-container inline-flex items-center justify-center text-xs font-semibold shrink-0">i</span>
-                    <p class="text-sm text-on-primary-container">
-                        Anda sedang melihat pratinjau Dasbor dengan data contoh. Silakan Masuk atau Daftar Akun untuk memantau data emisi perusahaan Anda sendiri.
-                    </p>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low text-sm font-semibold cm-transition-state">Masuk</a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-primary text-on-primary hover:bg-primary-hover text-sm font-semibold cm-transition-state">Daftar Akun</a>
-                </div>
-            </div>
+            <x-guest-banner message="Anda sedang melihat pratinjau Dasbor dengan data contoh. Silakan Masuk atau Daftar Akun untuk memantau data emisi perusahaan Anda sendiri." />
         @endif
 
         {{-- Sumber Emisi Terbesar --}}

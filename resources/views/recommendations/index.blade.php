@@ -1,7 +1,6 @@
 <x-layouts.app title="Target dan Rekomendasi — C-Metric">
     @php
         $isGuest = auth()->guest();
-        $hasBannerImage = file_exists(public_path('images/calculator-banner.jpg'));
         $tabs = [
             'all' => 'Semua (' . $counts['all'] . ')',
             '1' => 'Scope 1',
@@ -11,36 +10,12 @@
     @endphp
 
     {{-- Page Title Banner --}}
-    <section class="relative overflow-hidden w-full bg-surface-container-low border-b border-outline-variant py-10 px-6 lg:px-12 text-center">
-        @if ($hasBannerImage)
-            <img src="{{ asset('images/calculator-banner.jpg') }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none">
-        @endif
-        <div class="relative z-10 max-w-7xl mx-auto">
-            <h1 class="text-[28px] sm:text-[32px] font-bold leading-9 tracking-[-0.015em] text-tertiary">
-                Target dan Rekomendasi
-            </h1>
-        </div>
-    </section>
+    <x-page-banner title="Target dan Rekomendasi" />
 
     <section class="max-w-7xl mx-auto px-6 lg:px-12 py-8 space-y-6">
         {{-- Preview Info Banner (Sebelum Masuk) --}}
         @if ($isGuest)
-            <div class="rounded-xl border border-primary/20 bg-primary-container/40 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3 text-sm text-on-surface">
-                    <span class="w-5 h-5 rounded-full border border-on-surface-variant/60 text-on-surface-variant inline-flex items-center justify-center text-xs font-semibold shrink-0">i</span>
-                    <p>
-                        Anda dapat menelusuri rekomendasi aksi per Scope. Untuk menerapkan rencana aksi ke target perusahaan, silakan masuk terlebih dahulu.
-                    </p>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center h-9 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-low cm-transition-state">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-sm font-semibold text-on-primary cm-transition-state">
-                        Daftar Akun
-                    </a>
-                </div>
-            </div>
+            <x-guest-banner message="Anda dapat menelusuri rekomendasi aksi per Scope. Untuk menerapkan rencana aksi ke target perusahaan, silakan masuk terlebih dahulu." />
         @endif
 
         {{-- Header & Filter Scope --}}

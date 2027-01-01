@@ -50,14 +50,13 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="industry_sector" class="block text-xs font-semibold text-on-surface">Sektor industri</label>
-                            <div class="relative mt-1.5 flex items-center">
-                                <select id="industry_sector" name="industry_sector" required class="cm-select cm-select-field">
+                            <div class="mt-1.5">
+                                <x-select id="industry_sector" name="industry_sector" required>
                                     <option value="">Pilih sektor industri</option>
                                     @foreach ($industry_sectors as $sector)
                                         <option value="{{ $sector }}" @selected(old('industry_sector') === $sector)>{{ $sector }}</option>
                                     @endforeach
-                                </select>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </x-select>
                             </div>
                             @error('industry_sector')
                                 <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
@@ -96,37 +95,10 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="password" class="block text-xs font-semibold text-on-surface">Kata sandi</label>
-                            <div class="relative mt-1.5 flex items-center">
-                                <input id="password" name="password" type="password" autocomplete="new-password" required
-                                       placeholder="Minimal 8 karakter"
-                                       class="w-full h-11 rounded-lg border border-outline-variant bg-surface-container-lowest pl-3.5 pr-11 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cm-transition-state">
-                                <button type="button" data-toggle-password="password" aria-pressed="false" aria-label="Lihat kata sandi"
-                                        class="absolute right-3 inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer cm-transition-state">
-                                    <svg data-eye-open xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
-                                    <svg data-eye-closed xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
-                                </button>
-                            </div>
-                            @error('password')
-                                <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label for="password_confirmation" class="block text-xs font-semibold text-on-surface">Konfirmasi sandi</label>
-                            <div class="relative mt-1.5 flex items-center">
-                                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required
-                                       placeholder="Ulangi kata sandi"
-                                       class="w-full h-11 rounded-lg border border-outline-variant bg-surface-container-lowest pl-3.5 pr-11 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cm-transition-state">
-                                <button type="button" data-toggle-password="password_confirmation" aria-pressed="false" aria-label="Lihat konfirmasi sandi"
-                                        class="absolute right-3 inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer cm-transition-state">
-                                    <svg data-eye-open xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
-                                    <svg data-eye-closed xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="hidden" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
-                                </button>
-                            </div>
+                        <x-password-input id="password" name="password" label="Kata sandi" placeholder="Minimal 8 karakter" autocomplete="new-password" />
+                        <x-password-input id="password_confirmation" name="password_confirmation" label="Konfirmasi sandi" placeholder="Ulangi kata sandi" autocomplete="new-password" toggle-label="Lihat konfirmasi sandi">
                             <p id="password-match-error" class="hidden mt-1 text-xs font-medium text-error"></p>
-                        </div>
+                        </x-password-input>
                     </div>
 
                     <label class="inline-flex items-center gap-2.5 text-xs text-on-surface-variant cursor-pointer pt-1">

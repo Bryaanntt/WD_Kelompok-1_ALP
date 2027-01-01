@@ -1,7 +1,6 @@
 <x-layouts.app title="Profil Perusahaan — C-Metric">
     @php
         $inputClass = 'w-full h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 cm-transition-state';
-        $selectClass = 'cm-select cm-select-field';
         $activeDocLabel = old('environmental_doc', $company->environmental_doc?->value);
     @endphp
 
@@ -53,15 +52,12 @@
 
                         <div class="flex flex-col gap-1.5">
                             <label for="industry_sector" class="text-sm font-semibold text-on-surface">Sektor industri</label>
-                            <div class="relative flex items-center">
-                                <select id="industry_sector" name="industry_sector" required class="{{ $selectClass }}">
-                                    <option value="">Pilih sektor industri</option>
-                                    @foreach ($industry_sectors as $sector)
-                                        <option value="{{ $sector }}" @selected(old('industry_sector', $company->industry_sector) === $sector)>{{ $sector }}</option>
-                                    @endforeach
-                                </select>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                            </div>
+                            <x-select id="industry_sector" name="industry_sector" required>
+                                <option value="">Pilih sektor industri</option>
+                                @foreach ($industry_sectors as $sector)
+                                    <option value="{{ $sector }}" @selected(old('industry_sector', $company->industry_sector) === $sector)>{{ $sector }}</option>
+                                @endforeach
+                            </x-select>
                             @error('industry_sector') <p class="text-xs font-medium text-error">{{ $message }}</p> @enderror
                         </div>
 
@@ -76,15 +72,12 @@
 
                         <div class="flex flex-col gap-1.5">
                             <label for="province" class="text-sm font-semibold text-on-surface">Provinsi (Penentu Grid PLN)</label>
-                            <div class="relative flex items-center">
-                                <select id="province" name="province" required class="{{ $selectClass }}">
-                                    <option value="">Pilih provinsi</option>
-                                    @foreach ($provinces as $prov)
-                                        <option value="{{ $prov }}" @selected(old('province', $company->province) === $prov)>{{ $prov }}</option>
-                                    @endforeach
-                                </select>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                            </div>
+                            <x-select id="province" name="province" required>
+                                <option value="">Pilih provinsi</option>
+                                @foreach ($provinces as $prov)
+                                    <option value="{{ $prov }}" @selected(old('province', $company->province) === $prov)>{{ $prov }}</option>
+                                @endforeach
+                            </x-select>
                             @error('province') <p class="text-xs font-medium text-error">{{ $message }}</p> @enderror
                         </div>
 
@@ -122,15 +115,12 @@
 
                         <div class="flex flex-col gap-1.5">
                             <label for="environmental_doc" class="text-sm font-semibold text-on-surface">Dokumen lingkungan</label>
-                            <div class="relative flex items-center">
-                                <select id="environmental_doc" name="environmental_doc" required class="{{ $selectClass }}">
-                                    <option value="">Pilih jenis dokumen</option>
-                                    @foreach (['AMDAL', 'UKL-UPL'] as $doc)
-                                        <option value="{{ $doc }}" @selected($activeDocLabel === $doc)>{{ $doc }}</option>
-                                    @endforeach
-                                </select>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                            </div>
+                            <x-select id="environmental_doc" name="environmental_doc" required>
+                                <option value="">Pilih jenis dokumen</option>
+                                @foreach (['AMDAL', 'UKL-UPL'] as $doc)
+                                    <option value="{{ $doc }}" @selected($activeDocLabel === $doc)>{{ $doc }}</option>
+                                @endforeach
+                            </x-select>
                             @error('environmental_doc') <p class="text-xs font-medium text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>

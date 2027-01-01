@@ -9,7 +9,6 @@
             2 => ['Scope 2: Emisi Tidak Langsung (Energi)', 'listrik-kantor'],
             3 => ['Scope 3: Emisi Tidak Langsung (Lainnya)', 'barang-jasa-dibeli'],
         ];
-        $hasBannerImage = file_exists(public_path('images/calculator-banner.jpg'));
         $monthNames = [
             '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
             '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
@@ -37,37 +36,15 @@
     @endphp
 
     {{-- Page Title Banner --}}
-    <section class="relative overflow-hidden w-full bg-surface-container-low border-b border-outline-variant py-10 px-6 lg:px-12 text-center">
-        @if ($hasBannerImage)
-            <img src="{{ asset('images/calculator-banner.jpg') }}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none">
-        @endif
-        <div class="relative z-10 max-w-7xl mx-auto">
-            <h1 class="text-[28px] sm:text-[32px] font-bold leading-9 tracking-[-0.015em] text-tertiary">
-                Kalkulator Emisi
-            </h1>
-        </div>
-    </section>
+    <x-page-banner title="Kalkulator Emisi" />
 
     <section class="max-w-7xl mx-auto px-6 lg:px-12 py-8 space-y-6">
         {{-- Banner Mode Pratinjau (khusus tamu jika dibuka sebelum masuk) --}}
         @guest
-            <div class="rounded-xl border border-primary/20 bg-primary-container/40 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3 text-sm text-on-surface">
-                    <span class="w-5 h-5 rounded-full border border-on-surface-variant/60 text-on-surface-variant inline-flex items-center justify-center text-xs font-semibold shrink-0">i</span>
-                    <p>
-                        <strong class="font-semibold">Mode Pratinjau (Belum Masuk):</strong>
-                        Anda dapat melihat kategori Scope 1–3. Untuk menyimpan data &amp; mengirim ke dasbor, silakan masuk terlebih dahulu.
-                    </p>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center h-9 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-semibold text-on-surface hover:bg-surface-container-low cm-transition-state">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-sm font-semibold text-on-primary cm-transition-state">
-                        Daftar Akun
-                    </a>
-                </div>
-            </div>
+            <x-guest-banner>
+                <strong class="font-semibold">Mode Pratinjau (Belum Masuk):</strong>
+                Anda dapat melihat kategori Scope 1–3. Untuk menyimpan data &amp; mengirim ke dasbor, silakan masuk terlebih dahulu.
+            </x-guest-banner>
         @endguest
 
         {{-- Periode Perhitungan --}}
@@ -79,25 +56,19 @@
             <form id="calculator-period-form" method="GET" action="{{ route('calculator.category', ['scope' => $active_scope, 'category' => $active_category->slug]) }}" class="flex flex-wrap items-center gap-2.5">
                 <input type="hidden" id="period-hidden-input" name="period" value="{{ sprintf('%04d-%s', $selectedYear, $selectedMonth) }}">
 
-                <div class="relative inline-flex items-center">
-                    <label for="period-month-select" class="sr-only">Bulan Periode</label>
-                    <select id="period-month-select" class="cm-select cm-select-compact">
-                        @foreach ($monthNames as $num => $name)
-                            <option value="{{ $num }}" @selected($selectedMonth === $num)>{{ $name }}</option>
-                        @endforeach
-                    </select>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </div>
+                <label for="period-month-select" class="sr-only">Bulan Periode</label>
+                <x-select variant="compact" id="period-month-select">
+                    @foreach ($monthNames as $num => $name)
+                        <option value="{{ $num }}" @selected($selectedMonth === $num)>{{ $name }}</option>
+                    @endforeach
+                </x-select>
 
-                <div class="relative inline-flex items-center">
-                    <label for="period-year-select" class="sr-only">Tahun Periode</label>
-                    <select id="period-year-select" class="cm-select cm-select-compact tabular-nums">
-                        @for ($y = now()->year + 1; $y >= now()->year - 4; $y--)
-                            <option value="{{ $y }}" @selected($selectedYear === $y)>{{ $y }}</option>
-                        @endfor
-                    </select>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </div>
+                <label for="period-year-select" class="sr-only">Tahun Periode</label>
+                <x-select variant="compact" id="period-year-select" class="tabular-nums">
+                    @for ($y = now()->year + 1; $y >= now()->year - 4; $y--)
+                        <option value="{{ $y }}" @selected($selectedYear === $y)>{{ $y }}</option>
+                    @endfor
+                </x-select>
 
                 <span class="inline-flex items-center h-10 px-4 rounded-lg bg-primary-container/60 text-on-primary-container text-sm font-semibold tabular-nums">
                     Periode: {{ $selectedMonthLabel }} {{ $selectedYear }}
@@ -383,8 +354,8 @@
                         <x-input name="title" label="Nama Aktivitas / Fasilitas / Aset" required placeholder="Contoh: Avanza Operasional / Lini Produksi A" />
                         <div>
                             <label for="factor_id" class="block text-xs font-semibold uppercase tracking-[0.05em] text-on-surface-variant">Faktor Emisi / Jenis Bahan Bakar / Moda</label>
-                            <div class="relative mt-1.5 flex items-center">
-                                <select id="factor_id" name="factor_id" class="cm-select cm-select-field">
+                            <div class="mt-1.5">
+                                <x-select id="factor_id" name="factor_id">
                                     @foreach ($factors as $factor)
                                         <option value="{{ $factor->id }}"
                                                 data-factor="{{ (float) $factor->factor_tco2e }}"
@@ -393,8 +364,7 @@
                                             {{ $factor->name }} ({{ $factor->unit }} &bull; {{ $factor->source }})
                                         </option>
                                     @endforeach
-                                </select>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-3 text-on-surface-variant" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                </x-select>
                             </div>
                         </div>
                     </div>
