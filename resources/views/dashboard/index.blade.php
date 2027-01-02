@@ -159,6 +159,21 @@
             {{-- Right: Quiet 2x2 KPI Grid --}}
             <div id="kpi-summary-panel"
                  data-yearly-summary='@json($kpiSummary)'
+                 data-yearly-summary='@json([
+                     "total_label" => $isGuest ? "Total bulan Desember" : "Total Tahun " . $period_code,
+                     "total_value" => number_format($summary["total_co2e"], 2, ",", ".") . " tCO2e",
+                     "total_sub" => $changeSubtitle,
+                     "s1_label" => "Scope 1 · " . ($isGuest ? "Bulan Desember" : "Langsung"),
+                     "s1_value" => number_format($summary["scope1"]["total"], 2, ",", ".") . " tCO2e",
+                     "s1_sub" => $summary["scope1"]["percent"] . "% dari total " . ($isGuest ? "Desember" : "emisi"),
+                     "s2_label" => "Scope 2 · " . ($isGuest ? "Bulan Desember" : "Energi"),
+                     "s2_value" => number_format($summary["scope2"]["total"], 2, ",", ".") . " tCO2e",
+                     "s2_sub" => $summary["scope2"]["percent"] . "% dari total " . ($isGuest ? "Desember" : "emisi"),
+                     "s3_label" => "Scope 3 · " . ($isGuest ? "Bulan Desember" : "Rantai Nilai"),
+                     "s3_total" => (float) $summary["scope3"]["total"],
+                     "s3_value" => $summary["scope3"]["total"] > 0 ? number_format($summary["scope3"]["total"], 2, ",", ".") . " tCO2e" : "Belum dikirim",
+                     "s3_sub" => $summary["scope3"]["total"] > 0 ? $summary["scope3"]["percent"] . "% dari total " . ($isGuest ? "Desember" : "emisi") : "Menunggu data " . ($isGuest ? "Desember " : "") . $period_code,
+                 ])'
                  class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                 <article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-2">

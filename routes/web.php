@@ -8,8 +8,14 @@ use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\RecommendationController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Beranda publik
+// Halaman Beranda & Pratinjau Publik (sebelum masuk)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/kalkulator', [CalculatorController::class, 'index'])->name('calculator.index');
+Route::get('/kalkulator/{scope}/{category:slug}', [CalculatorController::class, 'showCategory'])
+    ->whereIn('scope', ['1', '2', '3'])
+    ->name('calculator.category');
+Route::get('/dasbor', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/target-rekomendasi', [RecommendationController::class, 'index'])->name('recommendations.index');
 
 // Autentikasi (Guest)
 Route::middleware('guest')->group(function (): void {
@@ -28,19 +34,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/profil-perusahaan', [CompanyProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil-perusahaan', [CompanyProfileController::class, 'update'])->name('profile.update');
 
-    // Kalkulator Emisi Karbon (15 Kategori Scope 1, 2, 3)
-    Route::get('/kalkulator', [CalculatorController::class, 'index'])->name('calculator.index');
-    Route::get('/kalkulator/{scope}/{category:slug}', [CalculatorController::class, 'showCategory'])
-        ->whereIn('scope', ['1', '2', '3'])
-        ->name('calculator.category');
+    // Aksi Kalkulator Emisi Karbon (membutuhkan akun)
     Route::post('/kalkulator/entries', [CalculatorController::class, 'storeEntry'])->name('calculator.entries.store');
     Route::put('/kalkulator/entries/{entry}', [CalculatorController::class, 'updateEntry'])->name('calculator.entries.update');
     Route::delete('/kalkulator/entries/{entry}', [CalculatorController::class, 'destroyEntry'])->name('calculator.entries.destroy');
     Route::post('/kalkulator/reports/{report}/finalize', [CalculatorController::class, 'finalizeReport'])->name('calculator.reports.finalize');
-
-    // Dasbor Emisi Karbon
-    Route::get('/dasbor', [DashboardController::class, 'index'])->name('dashboard');
-
-    // Rekomendasi Pengurangan Emisi
-    Route::get('/target-rekomendasi', [RecommendationController::class, 'index'])->name('recommendations.index');
 });

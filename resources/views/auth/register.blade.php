@@ -68,6 +68,7 @@
                             <input id="nib" name="nib" type="text" inputmode="numeric" maxlength="13" value="{{ old('nib') }}"
                                    placeholder="13 digit Nomor Induk Berusaha" class="{{ $inputClass }} tabular-nums">
                             <p id="nib-client-error" class="hidden mt-1 text-xs font-medium text-error"></p>
+
                             @error('nib')
                                 <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
                             @enderror

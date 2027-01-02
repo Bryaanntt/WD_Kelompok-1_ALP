@@ -33,7 +33,7 @@ class CalculatorController extends Controller
             ->forScope(EmissionScope::Scope1)
             ->firstOrFail();
 
-        $period = (string) $request->query('period', (string) now()->year);
+        $period = (string) $request->query('period', now()->format('Y-m'));
 
         return redirect()->route('calculator.category', [
             'scope' => $firstCategory->scope->value,
@@ -49,17 +49,58 @@ class CalculatorController extends Controller
     {
         abort_if($category->scope->value !== $scope, 404);
 
+        $periodCode = (string) $request->query('period', now()->format('Y-m'));
+        $scopeCategories = EmissionCategory::query()
+            ->forScope($scope)
+            ->get();
+
+        if (! auth()->check()) {
+            $previewDate = preg_match('/^\d{4}-\d{2}$/', $periodCode) === 1 ? $periodCode . '-01' : $periodCode . '-02-01';
+            $previewEndDate = \Carbon\CarbonImmutable::parse($previewDate)->endOfMonth()->toDateString();
+            $previewEntries = $category->slug === 'kendaraan-operasional'
+                ? collect([
+                    (object) [
+                        'id' => 0,
+                        'title' => 'Avanza Operasional',
+                        'factor' => (object) ['name' => 'Bensin (Pertamax)'],
+                        'quantity' => 1200,
+                        'unit' => 'Liter',
+                        'period_start' => $previewDate,
+                        'period_end' => $previewEndDate,
+                        'co2e_ton' => 2.77,
+                    ],
+                ])
+                : collect();
+
+            $data = [
+                'company' => null,
+                'period_code' => $periodCode,
+                'report' => null,
+                'active_scope' => $scope,
+                'active_category' => $category,
+                'scope_categories' => $scopeCategories,
+                'factors' => collect(),
+                'active_grid_factor' => null,
+                'entries' => $previewEntries,
+                'category_total_co2e' => round((float) $previewEntries->sum('co2e_ton'), 2),
+            ];
+
+            if (view()->exists('calculator.index')) {
+                return view('calculator.index', $data);
+            }
+
+            return response()->json([
+                'view' => 'calculator.index',
+                'data' => $data,
+            ]);
+        }
+
         $company = $this->resolveCompany($request);
-        $periodCode = (string) $request->query('period', (string) now()->year);
 
         $report = EmissionReport::query()
             ->where('company_id', $company->id)
             ->where('period_code', $periodCode)
             ->first();
-
-        $scopeCategories = EmissionCategory::query()
-            ->forScope($scope)
-            ->get();
 
         $gridRegion = $company->effectiveGridRegion();
         $isElectricity = $this->calculator->isElectricityCategory($category->slug);
