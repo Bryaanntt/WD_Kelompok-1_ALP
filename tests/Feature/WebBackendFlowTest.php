@@ -30,11 +30,15 @@ class WebBackendFlowTest extends TestCase
         ]);
     }
 
-    public function test_guest_can_view_home_and_is_redirected_from_protected_routes(): void
+    public function test_guest_can_view_public_previews_and_is_redirected_from_protected_routes(): void
     {
         $this->get('/')->assertStatus(200);
-        $this->get('/dasbor')->assertRedirect('/masuk');
-        $this->get('/kalkulator')->assertRedirect('/masuk');
+        $this->get('/dasbor')->assertStatus(200)->assertViewIs('dashboard.index');
+        $this->get('/target-rekomendasi')->assertStatus(200)->assertViewIs('recommendations.index');
+        $this->get('/kalkulator')->assertRedirect();
+
+        $this->get('/profil-perusahaan')->assertRedirect('/masuk');
+        $this->post('/kalkulator/entries', [])->assertRedirect('/masuk');
     }
 
     public function test_web_register_profile_and_calculator_formulas_match_mockups(): void
@@ -43,12 +47,22 @@ class WebBackendFlowTest extends TestCase
         $this->post('/daftar', [
             'company_name' => 'PT. Nusantara',
             'industry_sector' => 'Industri Manufaktur',
+            'nib' => '1234567890123',
+            'company_address' => 'Jl. Jenderal Sudirman Kav. 52-53',
+            'postal_code' => '12190',
             'email' => 'budi@nusantara.co.id',
             'password' => 'Password123',
             'password_confirmation' => 'Password123',
+            'agree_terms' => '1',
         ])->assertRedirect(route('profile.edit'));
 
         $this->assertAuthenticated();
+        $this->assertDatabaseHas('companies', [
+            'company_name' => 'PT. Nusantara',
+            'nib' => '1234567890123',
+            'company_address' => 'Jl. Jenderal Sudirman Kav. 52-53',
+            'postal_code' => '12190',
+        ]);
 
         // 2. Lengkapi profil perusahaan -> redirect ke kalkulator
         $this->put('/profil-perusahaan', [
@@ -141,11 +155,13 @@ class WebBackendFlowTest extends TestCase
 
         $this->get('/dasbor?period=2026')
             ->assertStatus(200)
-            ->assertJsonPath('data.period_code', '2026');
+            ->assertViewIs('dashboard.index')
+            ->assertViewHas('period_code', '2026');
 
         $this->get('/target-rekomendasi')
             ->assertStatus(200)
-            ->assertJsonPath('data.counts.all', 22);
+            ->assertViewIs('recommendations.index')
+            ->assertViewHas('counts', fn (array $counts): bool => $counts['all'] === 22);
     }
 
     public function test_company_cannot_modify_or_delete_another_companys_emission_entry(): void

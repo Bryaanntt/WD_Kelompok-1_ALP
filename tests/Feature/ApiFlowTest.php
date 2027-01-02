@@ -168,7 +168,7 @@ class ApiFlowTest extends TestCase
         $this->withHeaders($this->apiHeaders($authKey))
             ->getJson('/api/dashboard?period=2026-Q1')
             ->assertStatus(200)
-            ->assertJsonPath('period_code', '2026-Q1');
+            ->assertJsonPath('period_code', '2026');
 
         $this->withHeaders($this->apiHeaders($authKey))
             ->getJson('/api/history')

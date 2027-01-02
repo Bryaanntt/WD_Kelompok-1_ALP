@@ -47,6 +47,9 @@ class AuthController extends Controller
                 'user_id' => $user->id,
                 'company_name' => $validated['company_name'],
                 'industry_sector' => $validated['industry_sector'],
+                'nib' => $validated['nib'] ?? null,
+                'company_address' => $validated['company_address'] ?? null,
+                'postal_code' => $validated['postal_code'] ?? null,
                 'profile_completed' => false,
             ]);
 
