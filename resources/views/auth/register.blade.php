@@ -68,6 +68,10 @@
                             <input id="nib" name="nib" type="text" inputmode="numeric" maxlength="13" value="{{ old('nib') }}"
                                    placeholder="13 digit Nomor Induk Berusaha" class="{{ $inputClass }} tabular-nums">
                             <p id="nib-client-error" class="hidden mt-1 text-xs font-medium text-error"></p>
+
+                            @error('nib')
+                                <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
 
@@ -76,12 +80,18 @@
                             <label for="company_address" class="block text-xs font-semibold text-on-surface">Alamat perusahaan</label>
                             <input id="company_address" name="company_address" type="text" value="{{ old('company_address') }}"
                                    placeholder="Jl. Jenderal Sudirman Kav. 52-53, Jakarta Selatan" class="{{ $inputClass }}">
+                            @error('company_address')
+                                <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>
                             <label for="postal_code" class="block text-xs font-semibold text-on-surface">Kode pos</label>
                             <input id="postal_code" name="postal_code" type="text" maxlength="10" value="{{ old('postal_code') }}"
                                    placeholder="12190" class="{{ $inputClass }} tabular-nums">
+                            @error('postal_code')
+                                <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
 
@@ -108,6 +118,9 @@
                             Saya menyetujui <strong class="font-semibold text-on-surface">Syarat &amp; Ketentuan</strong> serta <strong class="font-semibold text-on-surface">Kebijakan Privasi</strong> C-Metric.
                         </span>
                     </label>
+                    @error('agree_terms')
+                        <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p>
+                    @enderror
 
                     <button type="submit"
                             class="w-full h-11 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold cursor-pointer cm-transition-state">

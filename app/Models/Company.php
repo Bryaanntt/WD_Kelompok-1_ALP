@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'nib',
     'environmental_doc',
     'province',
+    'company_address',
+    'postal_code',
     'grid_region',
     'industrial_area',
     'active_facilities',

@@ -21,8 +21,12 @@ class StoreRegisterRequest extends FormRequest
         return [
             'company_name' => ['required', 'string', 'max:255'],
             'industry_sector' => ['required', 'string', Rule::in((array) config('cmetric.industry_sectors', []))],
+            'nib' => ['nullable', 'digits:13'],
+            'company_address' => ['nullable', 'string', 'max:255'],
+            'postal_code' => ['nullable', 'string', 'max:10'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
+            'agree_terms' => ['accepted'],
         ];
     }
 }

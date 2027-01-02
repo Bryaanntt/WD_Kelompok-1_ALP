@@ -19,32 +19,52 @@ class DashboardAnalyticsService
     public function getSummaryForCompany(Company $company, ?string $periodCode = null): array
     {
         $reports = $company->emissionReports()
+            ->with('entries.category')
             ->orderByDesc('period_start')
             ->orderByDesc('id')
             ->get();
 
-        /** @var EmissionReport|null $activeReport */
-        $activeReport = $periodCode !== null && $periodCode !== ''
-            ? $reports->firstWhere('period_code', $periodCode)
-            : $reports->first();
+        $availableYears = $reports
+            ->map(fn (EmissionReport $report): string => substr((string) $report->period_code, 0, 4))
+            ->filter(fn (string $year): bool => preg_match('/^\d{4}$/', $year) === 1)
+            ->unique()
+            ->sortDesc()
+            ->values();
 
-        $scope1 = (float) ($activeReport?->scope1_total ?? 0);
-        $scope2 = (float) ($activeReport?->scope2_total ?? 0);
-        $scope3 = (float) ($activeReport?->scope3_total ?? 0);
-        $total = (float) ($activeReport?->total_co2e ?? 0);
-
-        $previousReport = $activeReport !== null
-            ? $reports->first(fn (EmissionReport $report): bool => $report->id !== $activeReport->id && $report->period_start < $activeReport->period_start)
+        $requestedYear = $periodCode !== null && preg_match('/^(\d{4})/', $periodCode, $matches) === 1
+            ? $matches[1]
             : null;
 
-        $changePercent = null;
-        if ($previousReport !== null && (float) $previousReport->total_co2e > 0) {
-            $changePercent = round((($total - (float) $previousReport->total_co2e) / (float) $previousReport->total_co2e) * 100, 1);
-        }
+        $activeYear = $requestedYear !== null && $availableYears->contains($requestedYear)
+            ? $requestedYear
+            : ($availableYears->first() ?? (string) now()->year);
 
-        $entries = $activeReport !== null
-            ? $activeReport->entries()->with('category')->orderByDesc('co2e_ton')->get()
-            : collect();
+        $yearReports = $reports->filter(
+            fn (EmissionReport $report): bool => str_starts_with((string) $report->period_code, $activeYear)
+        );
+
+        $scope1 = (float) $yearReports->sum('scope1_total');
+        $scope2 = (float) $yearReports->sum('scope2_total');
+        $scope3 = (float) $yearReports->sum('scope3_total');
+        $total = (float) $yearReports->sum('total_co2e');
+
+        $previousYear = $availableYears->first(fn (string $year): bool => (int) $year < (int) $activeYear);
+        $previousTotal = $previousYear !== null
+            ? (float) $reports
+                ->filter(fn (EmissionReport $report): bool => str_starts_with((string) $report->period_code, $previousYear))
+                ->sum('total_co2e')
+            : 0.0;
+
+        $changePercent = $previousTotal > 0
+            ? round((($total - $previousTotal) / $previousTotal) * 100, 1)
+            : null;
+
+        $entries = $yearReports
+            ->flatMap(fn (EmissionReport $report) => $report->entries->each(
+                fn (EmissionEntry $entry) => $entry->setRelation('report', $report)
+            ))
+            ->sortByDesc('co2e_ton')
+            ->values();
 
         $monthlyTrend = $this->buildMonthlyTrend($entries);
         $topSources = $this->buildTopSources($entries, $total);
@@ -55,17 +75,21 @@ class DashboardAnalyticsService
             3 => $scope3,
         ])->sortDesc()->keys()->first();
 
+        $intensityPerFte = $company->employee_count !== null && $company->employee_count > 0
+            ? round($total / $company->employee_count, 3)
+            : null;
+
+        $allFinal = $yearReports->isNotEmpty() && $yearReports->every(fn (EmissionReport $report): bool => $report->isFinal());
+
         return [
-            'period_code' => $activeReport?->period_code,
-            'report_status' => $activeReport?->status->value,
-            'available_periods' => $reports->pluck('period_code')->values()->all(),
+            'period_code' => $activeYear,
+            'report_status' => $yearReports->isEmpty() ? null : ($allFinal ? 'final' : 'draft'),
+            'available_periods' => $availableYears->isNotEmpty() ? $availableYears->all() : [$activeYear],
             'summary' => [
                 'total_co2e' => round($total, 2),
                 'change_percent' => $changePercent,
-                'previous_period_code' => $previousReport?->period_code,
-                'intensity_per_fte' => $activeReport?->intensity_per_fte !== null
-                    ? round((float) $activeReport->intensity_per_fte, 3)
-                    : null,
+                'previous_period_code' => $previousYear,
+                'intensity_per_fte' => $intensityPerFte,
                 'scope1' => [
                     'total' => round($scope1, 2),
                     'percent' => $total > 0 ? round(($scope1 / $total) * 100, 1) : 0.0,
@@ -84,15 +108,15 @@ class DashboardAnalyticsService
             'top_sources' => $topSources,
             'recent_entries' => $entries->map(fn (EmissionEntry $entry): array => [
                 'id' => $entry->id,
-                'period' => $this->formatPeriodRange($entry->period_start, $entry->period_end, $activeReport?->period_code),
+                'period' => $this->formatPeriodRange($entry->period_start, $entry->period_end, $entry->report?->period_code),
                 'title' => $entry->title,
                 'category_name' => $entry->category?->name,
                 'category_slug' => $entry->category?->slug,
                 'scope' => $entry->scope->value,
                 'scope_label' => $entry->scope->shortLabel(),
                 'co2e_ton' => round((float) $entry->co2e_ton, 2),
-                'status' => $activeReport?->status->value ?? 'draft',
-                'status_label' => $activeReport?->status->label() ?? 'Draf',
+                'status' => $entry->report?->status->value ?? 'draft',
+                'status_label' => $entry->report?->status->label() ?? 'Draf',
             ])->values()->all(),
         ];
     }
